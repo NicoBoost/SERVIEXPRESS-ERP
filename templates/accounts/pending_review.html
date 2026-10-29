@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuenta pendiente de revisión | SERVIEXPRESS</title>
+  <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+</head>
+<body>
+  <header class="account-header">
+    <a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a>
+    <a href="{% url 'public_booking:portal' %}">Reservar como invitado</a>
+  </header>
+  <main class="account-container account-narrow">
+    <section class="account-card">
+      <h1>Tu cuenta está activa</h1>
+      <p class="account-lead">El taller debe revisar la vinculación de tu ficha antes de habilitar los datos de cliente.</p>
+      <p>Puedes cerrar sesión y volver a iniciar sesión cuando el personal confirme la revisión.</p>
+      <div class="account-actions">
+        <a class="account-button" href="{% url 'public_booking:portal' %}">Continuar como invitado</a>
+        <a class="account-button secondary" href="{% url 'home' %}">Volver al inicio</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

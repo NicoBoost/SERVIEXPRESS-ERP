@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Recepción {{ recepcion.numero_documento }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'purchasing:recepciones' %}">Volver al historial</a></p>
+  <h1>Recepción {{ recepcion.numero_documento }}</h1>
+  <p>Orden: <a href="{% url 'purchasing:detalle' recepcion.orden_compra_id %}">{{ recepcion.orden_compra.numero }}</a></p>
+  <p>Proveedor: {{ recepcion.orden_compra.proveedor.razon_social }}</p>
+  <p>Fecha: {{ recepcion.recibida_en|date:"d/m/Y H:i" }} · Registrada por: {{ recepcion.recibida_por.get_username }}</p>
+  <p>Observaciones: {{ recepcion.observaciones|default:"—" }}</p>
+  <table>
+    <thead><tr><th>Repuesto</th><th>Recibidas</th><th>Dañadas</th><th>Ingresadas al stock</th><th>Observaciones</th></tr></thead>
+    <tbody>
+      {% for linea in recepcion.detalles.all %}
+        <tr>
+          <td>{{ linea.detalle_orden.repuesto.sku }} — {{ linea.detalle_orden.repuesto.nombre }}</td>
+          <td>{{ linea.cantidad_recibida }}</td>
+          <td>{{ linea.cantidad_danada }}</td>
+          <td>{{ linea.cantidad_aceptada }}</td>
+          <td>{{ linea.observaciones|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No existen líneas en esta recepción.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </main>
+</body>
+</html>

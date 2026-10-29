@@ -1,0 +1,82 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  <header class="erp-header">
+    <a class="erp-brand" href="{% url 'home' %}"><span class="erp-brand-mark" aria-hidden="true">S</span><span>SERVIEXPRESS<small>Sistema de Gestión Integral del Taller Mecánico</small></span></a>
+    <nav class="erp-nav" aria-label="Navegación principal">
+    {% if user.is_authenticated %}
+      <span>Sesión: {{ user.get_username }}</span>
+      <form method="post" action="{% url 'logout' %}" class="erp-logout">
+        {% csrf_token %}
+        <button type="submit">Cerrar sesión</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Iniciar sesión</a>
+      <a href="{% url 'accounts:registrarse' %}">Crear cuenta</a>
+    {% endif %}
+    </nav>
+  </header>
+  <main class="erp-main" id="main-content">
+  <section class="erp-home-intro" aria-labelledby="home-title">
+    <p class="erp-eyebrow">Plataforma de servicio automotriz</p>
+    <h1 id="home-title">SERVIEXPRESS ERP</h1>
+    <p>Accede a las herramientas del taller o agenda una atención en línea.</p>
+    <a class="erp-home-booking" href="{% url 'public_booking:portal' %}">Reservar una hora</a>
+    {% if user.is_authenticated and "Cliente Web" in role_names %}
+      <a class="erp-home-account" href="{% url 'accounts:mi_cuenta' %}">Mi cuenta</a>
+    {% endif %}
+  </section>
+  <section class="erp-home-grid" aria-label="Módulos disponibles">
+    {% if perms.customers.view_cliente %}
+      <article><h2>Clientes</h2><p>Registro y datos de contacto.</p><a href="{% url 'customers:clientes:listar' %}">Administrar clientes</a></article>
+    {% endif %}
+    {% if perms.customers.view_vehiculo %}
+      <article><h2>Vehículos</h2><p>Vehículos asociados a clientes.</p><a href="{% url 'customers:vehiculos:listar' %}">Administrar vehículos</a></article>
+    {% endif %}
+    {% if perms.staff.view_empleado %}
+      <article><h2>Personal</h2><p>Empleados y mecánicos.</p><a href="{% url 'staff:empleados:listar' %}">Administrar personal</a></article>
+    {% endif %}
+    {% if perms.suppliers.view_proveedor %}
+      <article><h2>Proveedores</h2><p>Datos de contacto de proveedores.</p><a href="{% url 'suppliers:proveedores:listar' %}">Administrar proveedores</a></article>
+    {% endif %}
+    {% if perms.inventory.view_repuesto %}
+      <article><h2>Repuestos</h2><p>Catálogo, stock actual y mínimo.</p><a href="{% url 'inventory:repuestos:listar' %}">Administrar repuestos</a>{% if perms.inventory.view_operational_reports %} · <a href="{% url 'reports:listar' %}?tipo=stock_bajo">Alertas de stock bajo</a>{% endif %}</article>
+    {% endif %}
+    {% if perms.inventory.adjust_stock %}
+      <article><h2>Inventario</h2><p>Registrar ajustes auditados de existencias.</p><a href="{% url 'inventory:ajustar_stock' %}">Ajustar existencias</a></article>
+    {% endif %}
+    {% if perms.bookings.view_reserva or "Cliente Web" in role_names %}
+      <article><h2>Reservas</h2><p>Consulta y administración de reservas.</p><a href="{% url 'bookings:listar' %}">Ver reservas</a></article>
+    {% endif %}
+    {% if perms.bookings.review_solicitudreservapublica %}
+      <article><h2>Solicitudes web</h2><p>Revisa y vincula las solicitudes de reserva recibidas como invitado.</p><a href="{% url 'bookings:solicitudes_publicas' %}">Revisar solicitudes</a></article>
+    {% endif %}
+    {% if perms.accounts.review_registrocliente %}
+      <article><h2>Registros de clientes</h2><p>Revisa las fichas que requieren verificación de identidad.</p><a href="{% url 'accounts:registros_pendientes' %}">Revisar registros</a></article>
+    {% endif %}
+    {% if perms.workorders.view_ordenservicio or "Cliente Web" in role_names %}
+      <article><h2>Órdenes de servicio</h2><p>Seguimiento de trabajos del taller.</p><a href="{% url 'workorders:listar' %}">Ver órdenes</a></article>
+    {% endif %}
+    {% if perms.purchasing.view_ordencompra %}
+      <article><h2>Compras</h2><p>Pedidos a proveedores; no modifican existencias.</p><a href="{% url 'purchasing:listar' %}">Ver órdenes de compra</a></article>
+    {% endif %}
+    {% if perms.purchasing.receive_goods or perms.purchasing.manage_all_ordencompra %}
+      <article><h2>Recepciones</h2><p>Registra cantidades aceptadas y dañadas, con actualización de stock.</p><a href="{% url 'purchasing:recepciones_pendientes' %}">Órdenes pendientes</a> · <a href="{% url 'purchasing:recepciones' %}">Historial</a></article>
+    {% endif %}
+    {% if perms.inventory.view_operational_reports %}
+      <article><h2>Reportes</h2><p>Órdenes, reservas, compras e inventario con filtros y exportación CSV.</p><a href="{% url 'reports:listar' %}">Consultar reportes</a> · <a href="{% url 'reports:listar' %}?tipo=movimientos">Historial de movimientos</a></article>
+    {% endif %}
+    {% if perms.auth.view_user %}
+      <article><h2>Usuarios y roles</h2><p>Administra usuarios y grupos desde el sitio de administración.</p><a href="{% url 'admin:auth_user_changelist' %}">Administrar usuarios</a></article>
+    {% endif %}
+  </section>
+  </main>
+</body>
+</html>

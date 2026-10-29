@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+  --erp-ink: #17212b;
+  --erp-muted: #52616c;
+  --erp-line: #d7e0e5;
+  --erp-surface: #fff;
+  --erp-canvas: #f2f5f7;
+  --erp-accent: #a8202b;
+  --erp-accent-hover: #851923;
+  --erp-focus: #155eb0;
+  --erp-radius: 12px;
+  --erp-shadow: 0 8px 26px rgb(23 33 43 / 6%);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body.erp-page { min-width: 320px; margin: 0; color: var(--erp-ink); background: var(--erp-canvas); line-height: 1.55; }
+.erp-page a { color: #861b24; text-underline-offset: .15em; }
+.erp-page a:hover { color: #5e1018; }
+.erp-page :focus-visible { outline: 3px solid var(--erp-focus); outline-offset: 3px; }
+.erp-skip-link { position: absolute; z-index: 20; top: 8px; left: 8px; padding: 10px 14px; transform: translateY(-160%); border-radius: 6px; color: #fff !important; background: #17212b; }
+.erp-skip-link:focus { transform: translateY(0); }
+.erp-header { display: flex; min-height: 74px; align-items: center; justify-content: space-between; gap: 20px; padding: 12px max(20px, calc((100% - 1180px) / 2)); color: #fff; background: #17212b; }
+.erp-brand { display: inline-flex; align-items: center; gap: 11px; color: #fff !important; font-weight: 850; letter-spacing: .035em; text-decoration: none; line-height: 1.2; }
+.erp-brand small { display: block; margin-top: 3px; color: #d5dce1; font-size: .73rem; font-weight: 500; letter-spacing: 0; }
+.erp-brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 11px; color: #fff; background: var(--erp-accent); font-size: 1.25rem; }
+.erp-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 18px; }
+.erp-nav a, .erp-logout button { color: #f7f9fa; }
+.erp-nav a { padding: 8px 2px; }
+.erp-logout { display: inline; }
+.erp-logout button { min-height: 40px; padding: 7px 12px; border: 1px solid #71808b; border-radius: 7px; background: transparent; font: inherit; cursor: pointer; }
+.erp-logout button:hover { background: #2b3a46; }
+.erp-main { width: min(100% - 32px, 1180px); margin: 32px auto 64px; }
+.erp-main > h1 { margin: 0 0 20px; font-size: clamp(1.7rem, 3.2vw, 2.25rem); line-height: 1.2; letter-spacing: -.025em; }
+.erp-main h2 { margin-top: 28px; font-size: 1.35rem; }
+.erp-main > p:first-child { margin-top: 0; }
+.erp-main > p, .erp-main dl, .erp-main > form, .erp-main > fieldset { margin-bottom: 18px; }
+.erp-main dl { display: grid; grid-template-columns: minmax(130px, .35fr) minmax(0, 1fr); gap: 8px 16px; padding: 20px; border: 1px solid var(--erp-line); border-radius: var(--erp-radius); background: var(--erp-surface); }
+.erp-main dt { color: var(--erp-muted); font-weight: 650; }
+.erp-main dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.erp-main table { display: block; width: 100%; max-width: 100%; margin: 18px 0 24px; overflow-x: auto; border: 1px solid var(--erp-line); border-collapse: collapse; border-radius: var(--erp-radius); background: var(--erp-surface); }
+.erp-main thead, .erp-main tbody, .erp-main tfoot { width: 100%; }
+.erp-main th, .erp-main td { min-width: 105px; padding: 12px 14px; border-bottom: 1px solid var(--erp-line); text-align: left; vertical-align: top; }
+.erp-main th { color: #26333c; background: #edf1f3; font-size: .88rem; font-weight: 750; }
+.erp-main tr:last-child td, .erp-main tfoot td, .erp-main tfoot th { border-bottom: 0; }
+.erp-main tbody tr:hover { background: #f7f9fa; }
+.erp-main > form:not(.erp-logout), .erp-main > fieldset { padding: 18px; border: 1px solid var(--erp-line); border-radius: var(--erp-radius); background: var(--erp-surface); }
+.erp-main form p { margin: 0 0 16px; }
+.erp-main label { display: inline-block; margin: 0 0 5px; font-weight: 650; }
+.erp-main input:not([type="checkbox"]):not([type="radio"]), .erp-main select, .erp-main textarea { width: 100%; max-width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid #aebbc4; border-radius: 7px; color: var(--erp-ink); background: #fff; font: inherit; }
+.erp-main textarea { min-height: 100px; resize: vertical; }
+.erp-main input[type="checkbox"], .erp-main input[type="radio"] { width: 19px; height: 19px; accent-color: var(--erp-accent); vertical-align: middle; }
+.erp-main button, .erp-main input[type="submit"], .erp-main .button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border: 1px solid #851923; border-radius: 7px; color: #fff; background: var(--erp-accent); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.erp-main button:hover, .erp-main input[type="submit"]:hover, .erp-main .button:hover { color: #fff; background: var(--erp-accent-hover); }
+.erp-main button:disabled, .erp-main input:disabled, .erp-main select:disabled { cursor: not-allowed; opacity: .7; }
+.erp-main fieldset { margin: 18px 0; }
+.erp-main legend { padding: 0 8px; font-weight: 750; }
+.erp-main .errorlist { margin: 6px 0; padding-left: 20px; color: #8b1720; font-size: .92rem; }
+.erp-main [role="alert"], .erp-main [role="status"], .erp-main [role="note"] { display: block; margin: 12px 0; padding: 12px 14px; border: 1px solid #c9d6dc; border-radius: 8px; color: #263640; background: #f7fafb; }
+.erp-main [role="alert"] { border-color: #dcaeb1; color: #79151d; background: #fff4f4; }
+.erp-main [role="status"] { border-color: #a9d1bc; color: #145a3b; background: #f0faf4; }
+.erp-main .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.erp-main .inactive { color: #79151d; }
+.erp-main .linea, .erp-main .formset-form { margin: 14px 0; padding: 16px; border: 1px solid var(--erp-line); border-radius: 9px; background: #f8fafb; }
+.erp-main nav[aria-label="Paginación"] { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.erp-main a, .erp-main button { overflow-wrap: anywhere; }
+.erp-main a.button { color: #fff; }
+.erp-home-intro { margin-bottom: 24px; padding: clamp(24px, 5vw, 46px); border: 1px solid #d5dfe4; border-radius: 16px; background: #fff; box-shadow: var(--erp-shadow); }
+.erp-home-intro h1 { margin: 6px 0 8px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -.035em; }
+.erp-home-intro > p:not(.erp-eyebrow) { color: var(--erp-muted); }
+.erp-eyebrow { margin: 0; color: var(--erp-accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.erp-home-booking, .erp-home-account { display: inline-flex; min-height: 46px; align-items: center; margin: 10px 10px 0 0; padding: 9px 16px; border: 1px solid var(--erp-accent); border-radius: 7px; color: #fff !important; background: var(--erp-accent); font-weight: 700; text-decoration: none; }
+.erp-home-account { border-color: #9cabb4; color: var(--erp-ink) !important; background: #fff; }
+.erp-home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 16px; }
+.erp-home-grid article { min-width: 0; padding: 20px; border: 1px solid var(--erp-line); border-radius: var(--erp-radius); background: var(--erp-surface); box-shadow: var(--erp-shadow); }
+.erp-home-grid article h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.erp-home-grid article p { color: var(--erp-muted); }
+.erp-home-grid article > a { display: inline-block; margin: 4px 10px 0 0; font-weight: 700; }
+.admin-brand-suffix { font-weight: 400; }
+.admin-home-link { color: #fff; }
+.erp-table-scroll { max-width: 100%; overflow-x: auto; }
+@media (max-width: 700px) {
+  .erp-header { align-items: flex-start; flex-direction: column; gap: 10px; padding: 12px 16px; }
+  .erp-nav { justify-content: flex-start; gap: 5px 13px; }
+  .erp-nav a { padding: 7px 0; }
+  .erp-main { width: min(100% - 24px, 1180px); margin: 22px auto 44px; }
+  .erp-main dl { grid-template-columns: 1fr; gap: 3px; }
+  .erp-main dd { margin-bottom: 10px; }
+  .erp-main th, .erp-main td { padding: 10px; }
+  .erp-main > form:not(.erp-logout) { padding: 14px; }
+  .erp-main button, .erp-main input[type="submit"], .erp-main .button { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

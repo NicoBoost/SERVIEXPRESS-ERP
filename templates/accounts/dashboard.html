@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi cuenta | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body>
+<a class="account-skip-link" href="#account-content">Saltar al contenido</a>
+<header class="account-header">
+  <a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a>
+  <nav class="account-nav"><a href="{% url 'accounts:vehiculos' %}">Mis vehículos</a><a href="{% url 'public_booking:portal' %}">Reservar hora</a><form method="post" action="{% url 'logout' %}" class="account-inline">{% csrf_token %}<button type="submit">Cerrar sesión</button></form></nav>
+</header>
+<main class="account-container" id="account-content">
+  <h1>Hola, {{ cliente.nombre }}</h1>
+  <p class="account-lead">Tu información, vehículos y actividad del taller.</p>
+  {% if messages %}{% for message in messages %}<p class="account-message success" role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <section class="account-section">
+    <h2>Mis datos</h2>
+    <p><strong>Nombre:</strong> {{ cliente.nombre }} {{ cliente.apellido }}</p>
+    <p><strong>Correo:</strong> {{ cliente.correo }}</p>
+    <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+  </section>
+  <div class="account-grid">
+    <section class="account-section">
+      <h2>Mis vehículos</h2>
+      <ul>{% for vehiculo in vehiculos %}<li>{{ vehiculo.patente }} — {{ vehiculo.marca }} {{ vehiculo.modelo }}{% if not vehiculo.activo %} (inactivo){% endif %}</li>{% empty %}<li>Aún no has agregado vehículos.</li>{% endfor %}</ul>
+      <a href="{% url 'accounts:vehiculos' %}">Administrar vehículos</a>
+    </section>
+    <section class="account-section">
+      <h2>Reservas recientes</h2>
+      <ul>{% for reserva in reservas %}<li><a href="{% url 'bookings:detalle' reserva.pk %}">{{ reserva.inicio|date:"d/m/Y H:i" }} · {{ reserva.vehiculo.patente }}</a> — {{ reserva.get_estado_display }}</li>{% empty %}<li>No hay reservas.</li>{% endfor %}</ul>
+      <a href="{% url 'bookings:listar' %}">Ver mis reservas</a>
+    </section>
+    <section class="account-section">
+      <h2>Órdenes de servicio</h2>
+      <ul>{% for orden in ordenes %}<li><a href="{% url 'workorders:detalle' orden.pk %}">{{ orden.numero }}</a> · {{ orden.vehiculo.patente }} — {{ orden.get_estado_display }}</li>{% empty %}<li>No hay órdenes de servicio.</li>{% endfor %}</ul>
+      <a href="{% url 'workorders:listar' %}">Ver mis órdenes</a>
+    </section>
+    <section class="account-section">
+      <h2>Comprobantes internos</h2>
+      <ul>{% for boleta in boletas %}<li><a href="{% url 'billing:pdf' boleta.pk %}">{{ boleta.folio }}</a> · {{ boleta.emitida_en|date:"d/m/Y" }} · {{ boleta.total }}</li>{% empty %}<li>No hay comprobantes disponibles.</li>{% endfor %}</ul>
+      <p class="account-hint">Los PDF son internos; no son documentos tributarios ni acreditan pago.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

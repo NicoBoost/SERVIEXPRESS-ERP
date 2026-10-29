@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta de cliente | SERVIEXPRESS</title>
+  <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+</head>
+<body>
+  <a class="account-skip-link" href="#account-content">Saltar al contenido</a>
+  <header class="account-header">
+    <a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a>
+    <nav class="account-nav"><a href="{% url 'login' %}">Ya tengo cuenta</a><a href="{% url 'public_booking:portal' %}">Continuar como invitado</a></nav>
+  </header>
+  <main class="account-container account-narrow" id="account-content">
+    <section class="account-card">
+      <h1>Crea tu cuenta</h1>
+      <p class="account-lead">Verifica tu correo para acceder a tu área privada y administrar tus vehículos y reservas.</p>
+      {% if form.non_field_errors %}<div class="account-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <form class="account-form" method="post" novalidate>
+        {% csrf_token %}
+        <p><label for="{{ form.nombre.id_for_label }}">Nombre</label>{{ form.nombre }}{{ form.nombre.errors }}</p>
+        <p><label for="{{ form.apellido.id_for_label }}">Apellidos</label>{{ form.apellido }}{{ form.apellido.errors }}</p>
+        <p><label for="{{ form.rut.id_for_label }}">RUT</label>{{ form.rut }}{{ form.rut.errors }}<small class="account-hint">Se normaliza y valida el dígito verificador.</small></p>
+        <p><label for="{{ form.correo.id_for_label }}">Correo electrónico</label>{{ form.correo }}{{ form.correo.errors }}</p>
+        <p><label for="{{ form.telefono.id_for_label }}">Teléfono</label>{{ form.telefono }}{{ form.telefono.errors }}</p>
+        <p><label for="{{ form.password.id_for_label }}">Contraseña</label>{{ form.password }}{{ form.password.errors }}</p>
+        <p><label for="{{ form.confirmar_password.id_for_label }}">Confirmar contraseña</label>{{ form.confirmar_password }}{{ form.confirmar_password.errors }}</p>
+        <p>{{ form.consentimiento }} <label for="{{ form.consentimiento.id_for_label }}">{{ form.consentimiento.label }}</label>{{ form.consentimiento.errors }}</p>
+        <p class="account-hint">El proyecto no dispone aún de una política de privacidad formal publicada. Esta casilla registra únicamente la autorización necesaria para crear la ficha y gestionar el servicio; consulta al taller sobre el tratamiento de datos.</p>
+        <button class="account-button" type="submit">Crear cuenta</button>
+      </form>
+      <p class="account-hint">No podrás iniciar sesión hasta verificar el correo y completar la vinculación de tu ficha.</p>
+    </section>
+  </main>
+</body>
+</html>

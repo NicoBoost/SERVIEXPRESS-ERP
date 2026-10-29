@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>{{ orden.numero }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'purchasing:listar' %}">Volver a compras</a></p>
+  <h1>{{ orden.numero }}</h1>
+  {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <dl>
+    <dt>Proveedor</dt><dd>{{ orden.proveedor.razon_social }}</dd>
+    <dt>Emitida</dt><dd>{{ orden.emitida_en|date:"d/m/Y H:i" }}</dd>
+    <dt>Responsable</dt><dd>{{ orden.responsable.get_username }}</dd>
+    <dt>Estado</dt><dd>{{ orden.get_estado_display }}</dd>
+    <dt>Observaciones</dt><dd>{{ orden.observaciones|default:"—" }}</dd>
+  </dl>
+  <table>
+    <thead><tr><th>SKU</th><th>Repuesto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
+    <tbody>
+      {% for line in orden.detalles.all %}<tr><td>{{ line.repuesto.sku }}</td><td>{{ line.repuesto.nombre }}</td><td>{{ line.cantidad }}</td><td>{{ line.precio_unitario }}</td><td>{{ line.subtotal }}</td></tr>{% empty %}<tr><td colspan="5">La orden no tiene líneas.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="4">Total</th><td>{{ orden.total }}</td></tr></tfoot>
+  </table>
+  {% if can_manage and orden.editable %}
+    <p><a href="{% url 'purchasing:editar' orden.pk %}">Editar borrador</a></p>
+  {% endif %}
+  {% if can_manage and orden.estado == "BORRADOR" or can_manage and orden.estado == "ENVIADA" %}
+    <form method="post" action="{% url 'purchasing:estado' orden.pk %}">
+      {% csrf_token %}{{ estado_form.as_p }}
+      <button type="submit">Cambiar estado</button>
+    </form>
+  {% endif %}
+  {% if perms.purchasing.receive_goods or perms.purchasing.manage_all_ordencompra %}
+    {% if orden.estado == "ENVIADA" or orden.estado == "PARCIAL" %}
+      <p><a href="{% url 'purchasing:recepcion_crear' orden.pk %}">Registrar recepción de mercadería</a></p>
+    {% endif %}
+    <h2>Historial de recepciones</h2>
+    <ul>
+      {% for recepcion in recepciones %}
+        <li><a href="{% url 'purchasing:recepcion_detalle' recepcion.pk %}">{{ recepcion.numero_documento }}</a> — {{ recepcion.recibida_en|date:"d/m/Y H:i" }}</li>
+      {% empty %}
+        <li>Sin recepciones.</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  </main>
+</body>
+</html>

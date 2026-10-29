@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitud recibida | SERVIEXPRESS</title>
+  <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+</head>
+<body>
+  <header class="account-header"><a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a><a href="{% url 'public_booking:portal' %}">Reservar como invitado</a></header>
+  <main class="account-container account-narrow">
+    <section class="account-card">
+      {% if not verification_required %}
+        {% if account_active %}
+          <h1>Cuenta creada</h1>
+          <p class="account-lead">Tu cuenta está activa y ya puedes iniciar sesión con el correo y la contraseña que registraste.</p>
+          {% if review_pending %}
+            <p class="account-message" role="status">El taller debe revisar y vincular tu ficha antes de que puedas acceder a los datos del cliente.</p>
+          {% endif %}
+          <div class="account-actions"><a class="account-button" href="{% url 'login' %}">Iniciar sesión</a><a class="account-button secondary" href="{% url 'public_booking:portal' %}">Continuar como invitado</a></div>
+        {% else %}
+          <h1>Solicitud recibida</h1>
+          <p class="account-lead">Por privacidad, no mostramos si una ficha o correo ya existe.</p>
+          <p class="account-message" role="status">No se pudo completar el registro con esos datos. Si ya tienes una cuenta, inicia sesión; de lo contrario, contacta al taller.</p>
+          <div class="account-actions"><a class="account-button" href="{% url 'login' %}">Iniciar sesión</a><a class="account-button secondary" href="{% url 'public_booking:portal' %}">Continuar como invitado</a></div>
+        {% endif %}
+      {% else %}
+        <h1>Solicitud de cuenta recibida</h1>
+        <p class="account-lead">Si los datos permiten continuar, se enviará un enlace de verificación al correo indicado. Por privacidad, no mostramos si una ficha o correo ya existe.</p>
+        {% if request_accepted %}
+          <p>No podrás iniciar sesión hasta verificar tu correo y vincular tu ficha. No se asignó una contraseña predeterminada.</p>
+        {% else %}
+          <p>Si ya tienes una cuenta, inicia sesión; de lo contrario, contacta al taller para revisar la solicitud.</p>
+        {% endif %}
+        {% if not request_accepted %}
+          <p class="account-message" role="status">No se pudo completar la solicitud con esos datos. Por privacidad, no podemos confirmar si corresponden a una cuenta existente.</p>
+        {% elif not email_configured %}
+          <p class="account-message" role="status">El envío de correo no está configurado. La cuenta no se activará ni se considerará verificada; solicita al taller que configure el correo o revise tu identidad.</p>
+        {% elif mail_sent %}
+          <p class="account-hint">Enviamos un enlace de verificación. Si no lo recibes, revisa spam o solicita uno nuevo.</p>
+        {% else %}
+          <p class="account-message" role="status">No se pudo enviar el correo de verificación. La cuenta sigue inactiva; solicita al taller que revise la configuración del correo.</p>
+        {% endif %}
+        <div class="account-actions"><a class="account-button secondary" href="{% url 'accounts:reenviar_verificacion' %}">Solicitar otro enlace</a><a class="account-button" href="{% url 'public_booking:portal' %}">Continuar como invitado</a></div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

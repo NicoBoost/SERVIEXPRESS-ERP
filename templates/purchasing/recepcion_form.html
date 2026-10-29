@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Recepción {{ orden.numero }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'purchasing:recepciones_pendientes' %}">Volver a órdenes pendientes</a></p>
+  <h1>Recepción para {{ orden.numero }}</h1>
+  <p>{{ orden.proveedor.razon_social }} · {{ orden.get_estado_display }}</p>
+  {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.solicitud_id }}
+    <p>{{ form.numero_documento.label_tag }} {{ form.numero_documento }} {{ form.numero_documento.errors }}</p>
+    <p>{{ form.observaciones.label_tag }} {{ form.observaciones }} {{ form.observaciones.errors }}</p>
+    <h2>Productos recibidos</h2>
+    {% for linea in form.lineas %}
+      <section class="linea">
+        <h3>{{ linea.detalle.repuesto.sku }} — {{ linea.detalle.repuesto.nombre }}</h3>
+        <p>Ordenadas: {{ linea.detalle.cantidad }} · Pendientes: {{ linea.pendiente }}</p>
+        <p>{{ linea.cantidad.label_tag }} {{ linea.cantidad }} {{ linea.cantidad.errors }}</p>
+        <p>{{ linea.danada.label_tag }} {{ linea.danada }} {{ linea.danada.errors }}</p>
+        <p>{{ linea.observacion.label_tag }} {{ linea.observacion }} {{ linea.observacion.errors }}</p>
+      </section>
+    {% endfor %}
+    <button type="submit">Guardar recepción e inventario</button>
+  </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Correo no disponible | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body><header class="account-header"><a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a></header>
+<main class="account-container account-narrow"><section class="account-card"><h1>Servicio de correo no configurado</h1><p>No se pueden enviar enlaces de recuperación. Contacta al taller para restablecer tu acceso.</p><a href="{% url 'login' %}">Volver a iniciar sesión</a></section></main></body></html>

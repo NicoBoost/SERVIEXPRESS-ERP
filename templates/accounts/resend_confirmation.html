@@ -1,0 +1,9 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solicitud recibida | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body><header class="account-header"><a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a></header>
+<main class="account-container account-narrow"><section class="account-card"><h1>Solicitud recibida</h1>
+<p>Si hay una cuenta pendiente con ese correo y el envío está disponible, llegará un nuevo enlace. No se revela la existencia de cuentas.</p>
+{% if not email_configured %}<p class="account-message">El correo no está configurado; no se envió ningún enlace.</p>{% endif %}
+<a href="{% url 'login' %}">Volver a iniciar sesión</a></section></main></body></html>

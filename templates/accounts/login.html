@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión | SERVIEXPRESS</title>
+  <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+</head>
+<body>
+  <a class="account-skip-link" href="#account-content">Saltar al contenido</a>
+  <header class="account-header">
+    <a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a>
+    <nav class="account-nav"><a href="{% url 'accounts:registrarse' %}">Crear cuenta de cliente</a><a href="{% url 'public_booking:portal' %}">Reservar como invitado</a></nav>
+  </header>
+  <main class="account-container account-narrow" id="account-content">
+    <section class="account-card">
+      <h1>Iniciar sesión</h1>
+      <p class="account-lead">Accede a tus vehículos, reservas y órdenes de servicio.</p>
+      {% if form.errors %}<p class="account-error" role="alert">No se pudo iniciar sesión. Revisa tus datos y confirma que tu correo y ficha de cliente estén verificados.</p>{% endif %}
+      {% if next and user.is_authenticated %}<p class="account-error" role="alert">Tu cuenta no tiene acceso a esa página.</p>{% endif %}
+      {% if messages %}{% for message in messages %}<p class="account-message">{{ message }}</p>{% endfor %}{% endif %}
+      <form class="account-form" method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ next }}">{% endif %}
+        <p><label for="{{ form.username.id_for_label }}">Correo electrónico o usuario</label>{{ form.username }}</p>
+        <p><label for="{{ form.password.id_for_label }}">Contraseña</label>{{ form.password }}</p>
+        <button class="account-button" type="submit">Ingresar</button>
+      </form>
+      <p><a href="{% url 'accounts:password_reset' %}">¿Olvidaste tu contraseña?</a></p>
+      <p>¿Primera vez? <a href="{% url 'accounts:registrarse' %}">Registra una cuenta de cliente</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

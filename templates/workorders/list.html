@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Órdenes de servicio | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <h1>Órdenes de servicio</h1>
+  {% if can_manage %}<p><a href="{% url 'workorders:crear' %}">Abrir orden</a></p>{% endif %}
+  <form method="get">
+    <label>Buscar <input name="q" value="{{ request.GET.q }}"></label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        {% for value, label in estados %}
+          <option value="{{ value }}" {% if request.GET.estado == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Filtrar</button>
+  </form>
+  <table>
+    <thead><tr><th>Número</th><th>Vehículo</th><th>Apertura</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for orden in ordenes %}
+        <tr><td>{{ orden.numero }}</td><td>{{ orden.vehiculo.patente }}</td><td>{{ orden.fecha_apertura|date:"d/m/Y H:i" }}</td><td>{{ orden.get_estado_display }}</td><td><a href="{% url 'workorders:detalle' orden.pk %}">Ver</a></td></tr>
+      {% empty %}<tr><td colspan="5">No hay órdenes.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </main>
+</body>
+</html>

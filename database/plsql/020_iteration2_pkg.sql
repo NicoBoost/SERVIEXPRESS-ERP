@@ -1,0 +1,191 @@
+CREATE OR REPLACE PACKAGE PKG_SERVIEXPRESS_ITER2 AS
+  PROCEDURE VALIDAR_RESERVA(
+    P_RESERVA_ID IN NUMBER,
+    P_VEHICULO_ID IN NUMBER,
+    P_MECANICO_ID IN NUMBER,
+    P_INICIO IN TIMESTAMP WITH TIME ZONE,
+    P_DURACION_MINUTOS IN NUMBER
+  );
+
+  PROCEDURE VALIDAR_APERTURA_ORDEN(
+    P_RESERVA_ID IN NUMBER
+  );
+
+  PROCEDURE VALIDAR_ESTADO_ORDEN(
+    P_ORDEN_ID IN NUMBER,
+    P_NUEVO_ESTADO IN VARCHAR2
+  );
+
+  PROCEDURE VALIDAR_ESTADO_COMPRA(
+    P_ORDEN_ID IN NUMBER,
+    P_NUEVO_ESTADO IN VARCHAR2
+  );
+END PKG_SERVIEXPRESS_ITER2;
+/
+
+CREATE OR REPLACE PACKAGE BODY PKG_SERVIEXPRESS_ITER2 AS
+  PROCEDURE VALIDAR_RESERVA(
+    P_RESERVA_ID IN NUMBER,
+    P_VEHICULO_ID IN NUMBER,
+    P_MECANICO_ID IN NUMBER,
+    P_INICIO IN TIMESTAMP WITH TIME ZONE,
+    P_DURACION_MINUTOS IN NUMBER
+  ) IS
+    V_CANTIDAD NUMBER;
+    V_EMPLEADO_ID NUMBER;
+    V_VEHICULO_ID NUMBER;
+  BEGIN
+    IF P_INICIO IS NULL OR P_INICIO <= SYSTIMESTAMP THEN
+      RAISE_APPLICATION_ERROR(-20101, 'La reserva debe comenzar en el futuro.');
+    END IF;
+    IF P_DURACION_MINUTOS IS NULL
+       OR P_DURACION_MINUTOS < 1
+       OR P_DURACION_MINUTOS != TRUNC(P_DURACION_MINUTOS) THEN
+      RAISE_APPLICATION_ERROR(-20102, 'Duración de reserva no válida.');
+    END IF;
+    IF TO_CHAR(P_INICIO, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') IN ('SAT', 'SUN') THEN
+      RAISE_APPLICATION_ERROR(-20103, 'No se permiten reservas durante fin de semana.');
+    END IF;
+
+    SELECT "id"
+      INTO V_VEHICULO_ID
+      FROM "clientes_vehiculo"
+     WHERE "id" = P_VEHICULO_ID
+       AND "activo" = 1
+       FOR UPDATE;
+
+    IF P_MECANICO_ID IS NOT NULL THEN
+      SELECT "id"
+        INTO V_EMPLEADO_ID
+        FROM "staff_empleado"
+       WHERE "id" = P_MECANICO_ID
+         AND "activo" = 1
+         FOR UPDATE;
+    END IF;
+
+    SELECT COUNT(*)
+      INTO V_CANTIDAD
+      FROM "bookings_reserva"
+     WHERE (
+         "vehiculo_id" = P_VEHICULO_ID
+         OR (P_MECANICO_ID IS NOT NULL AND "mecanico_id" = P_MECANICO_ID)
+       )
+       AND "estado" IN ('PENDIENTE', 'CONFIRMADA', 'EN_ATENCION')
+       AND "inicio" < P_INICIO + NUMTODSINTERVAL(P_DURACION_MINUTOS, 'MINUTE')
+       AND "inicio" + NUMTODSINTERVAL("duracion_minutos", 'MINUTE') > P_INICIO
+       AND ("id" <> P_RESERVA_ID OR P_RESERVA_ID IS NULL);
+
+    IF V_CANTIDAD > 0 THEN
+      RAISE_APPLICATION_ERROR(-20104, 'El vehículo o mecánico ya tiene una reserva en ese intervalo.');
+    END IF;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20105, 'El vehículo o mecánico no existe o está inactivo.');
+  END VALIDAR_RESERVA;
+
+  PROCEDURE VALIDAR_APERTURA_ORDEN(
+    P_RESERVA_ID IN NUMBER
+  ) IS
+    V_ESTADO VARCHAR2(12);
+    V_CANTIDAD NUMBER;
+  BEGIN
+    IF P_RESERVA_ID IS NULL THEN
+      RETURN;
+    END IF;
+
+    SELECT "estado"
+      INTO V_ESTADO
+      FROM "bookings_reserva"
+     WHERE "id" = P_RESERVA_ID
+       FOR UPDATE;
+
+    IF V_ESTADO NOT IN ('PENDIENTE', 'CONFIRMADA') THEN
+      RAISE_APPLICATION_ERROR(-20111, 'La reserva no está disponible para abrir una orden.');
+    END IF;
+
+    SELECT COUNT(*)
+      INTO V_CANTIDAD
+      FROM "workorders_ordenservicio"
+     WHERE "reserva_id" = P_RESERVA_ID;
+
+    IF V_CANTIDAD > 0 THEN
+      RAISE_APPLICATION_ERROR(-20112, 'La reserva ya tiene una orden de servicio.');
+    END IF;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20113, 'La reserva indicada no existe.');
+  END VALIDAR_APERTURA_ORDEN;
+
+  PROCEDURE VALIDAR_ESTADO_ORDEN(
+    P_ORDEN_ID IN NUMBER,
+    P_NUEVO_ESTADO IN VARCHAR2
+  ) IS
+    V_ESTADO VARCHAR2(24);
+    V_PERMITIDO NUMBER := 0;
+  BEGIN
+    SELECT "estado"
+      INTO V_ESTADO
+      FROM "workorders_ordenservicio"
+     WHERE "id" = P_ORDEN_ID
+       FOR UPDATE;
+
+    IF (V_ESTADO = 'ABIERTA' AND P_NUEVO_ESTADO = 'DIAGNOSTICADA')
+       OR (V_ESTADO = 'DIAGNOSTICADA' AND P_NUEVO_ESTADO IN ('EN_REPARACION', 'PENDIENTE_REPUESTOS'))
+       OR (V_ESTADO = 'EN_REPARACION' AND P_NUEVO_ESTADO IN ('PENDIENTE_REPUESTOS', 'TERMINADA'))
+       OR (V_ESTADO = 'PENDIENTE_REPUESTOS' AND P_NUEVO_ESTADO = 'EN_REPARACION') THEN
+      V_PERMITIDO := 1;
+    END IF;
+
+    IF V_PERMITIDO = 0 THEN
+      RAISE_APPLICATION_ERROR(-20131, 'Transición de estado de orden no permitida.');
+    END IF;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20132, 'La orden de servicio no existe.');
+  END VALIDAR_ESTADO_ORDEN;
+
+  PROCEDURE VALIDAR_ESTADO_COMPRA(
+    P_ORDEN_ID IN NUMBER,
+    P_NUEVO_ESTADO IN VARCHAR2
+  ) IS
+    V_ESTADO VARCHAR2(12);
+    V_CANTIDAD NUMBER;
+  BEGIN
+    SELECT "estado"
+      INTO V_ESTADO
+      FROM "purchasing_ordencompra"
+     WHERE "id" = P_ORDEN_ID
+       FOR UPDATE;
+
+    IF P_NUEVO_ESTADO = 'ENVIADA' THEN
+      IF V_ESTADO <> 'BORRADOR' THEN
+        RAISE_APPLICATION_ERROR(-20121, 'Solo un borrador puede ser enviado.');
+      END IF;
+      SELECT COUNT(*)
+        INTO V_CANTIDAD
+        FROM "purchasing_detalleordencompra"
+       WHERE "orden_id" = P_ORDEN_ID;
+      IF V_CANTIDAD = 0 THEN
+        RAISE_APPLICATION_ERROR(-20122, 'La orden debe tener al menos una línea.');
+      END IF;
+    ELSIF P_NUEVO_ESTADO = 'CANCELADA' THEN
+      IF V_ESTADO NOT IN ('BORRADOR', 'ENVIADA') THEN
+        RAISE_APPLICATION_ERROR(-20123, 'La orden no se puede cancelar en su estado actual.');
+      END IF;
+      SELECT COUNT(*)
+        INTO V_CANTIDAD
+        FROM "purchasing_recepcion"
+       WHERE "orden_compra_id" = P_ORDEN_ID
+         AND "estado" <> 'ANULADA';
+      IF V_CANTIDAD > 0 THEN
+        RAISE_APPLICATION_ERROR(-20124, 'La orden tiene recepciones registradas.');
+      END IF;
+    ELSE
+      RAISE_APPLICATION_ERROR(-20125, 'Estado de orden de compra no válido.');
+    END IF;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20126, 'La orden de compra no existe.');
+  END VALIDAR_ESTADO_COMPRA;
+END PKG_SERVIEXPRESS_ITER2;
+/

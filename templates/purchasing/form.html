@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>{{ title }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'purchasing:listar' %}">Volver a compras</a></p>
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <fieldset><legend>Detalle (no aumenta el inventario)</legend>
+      {{ lineas_formset.management_form }}
+      <div data-formset-container="lineas">
+        {% for line_form in lineas_formset %}<div class="formset-form">{{ line_form.as_p }}</div>{% endfor %}
+      </div>
+      <template id="lineas-empty-form"><div class="formset-form">{{ lineas_formset.empty_form.as_p }}</div></template>
+      <button type="button" data-formset-add="lineas">Agregar repuesto</button>
+    </fieldset>
+    <button type="submit">Guardar borrador</button>
+  </form>
+  <script>
+    document.querySelectorAll("[data-formset-add]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const prefix = button.dataset.formsetAdd;
+        const total = document.querySelector(`[name="${prefix}-TOTAL_FORMS"]`);
+        const template = document.getElementById(`${prefix}-empty-form`);
+        const html = template.innerHTML.replaceAll("__prefix__", total.value);
+        document.querySelector(`[data-formset-container="${prefix}"]`)
+          .insertAdjacentHTML("beforeend", html);
+        total.value = Number(total.value) + 1;
+      });
+    });
+  </script>
+  </main>
+</body>
+</html>

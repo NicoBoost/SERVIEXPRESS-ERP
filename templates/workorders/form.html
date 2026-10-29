@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>{{ title }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'workorders:listar' %}">Volver a órdenes</a></p>
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if can_edit_details %}
+      <fieldset><legend>Mano de obra</legend>
+        {{ labor_formset.management_form }}
+        <div data-formset-container="labor">
+          {% for detail_form in labor_formset %}<div class="formset-form">{{ detail_form.as_p }}</div>{% endfor %}
+        </div>
+        <template id="labor-empty-form"><div class="formset-form">{{ labor_formset.empty_form.as_p }}</div></template>
+        <button type="button" data-formset-add="labor">Agregar trabajo</button>
+      </fieldset>
+      <fieldset><legend>Repuestos previstos (no descuenta existencias)</legend>
+        {{ parts_formset.management_form }}
+        <div data-formset-container="parts">
+          {% for detail_form in parts_formset %}<div class="formset-form">{{ detail_form.as_p }}</div>{% endfor %}
+        </div>
+        <template id="parts-empty-form"><div class="formset-form">{{ parts_formset.empty_form.as_p }}</div></template>
+        <button type="button" data-formset-add="parts">Agregar repuesto</button>
+      </fieldset>
+    {% endif %}
+    <button type="submit">Guardar</button>
+  </form>
+  <script>
+    document.querySelectorAll("[data-formset-add]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const prefix = button.dataset.formsetAdd;
+        const total = document.querySelector(`[name="${prefix}-TOTAL_FORMS"]`);
+        const template = document.getElementById(`${prefix}-empty-form`);
+        const html = template.innerHTML.replaceAll("__prefix__", total.value);
+        document.querySelector(`[data-formset-container="${prefix}"]`)
+          .insertAdjacentHTML("beforeend", html);
+        total.value = Number(total.value) + 1;
+      });
+    });
+  </script>
+  </main>
+</body>
+</html>

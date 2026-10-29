@@ -1,0 +1,23 @@
+{% load static %}
+<a class="erp-skip-link" href="#main-content">Saltar al contenido</a>
+<header class="erp-header">
+  <a class="erp-brand" href="{% url 'home' %}"><span class="erp-brand-mark" aria-hidden="true">S</span><span>SERVIEXPRESS<small>Taller automotriz</small></span></a>
+  <nav class="erp-nav" aria-label="Navegación principal">
+    {% if user.is_authenticated %}
+      {% if perms.customers.view_cliente %}<a href="{% url 'customers:clientes:listar' %}">Clientes</a>{% endif %}
+      {% if perms.staff.view_empleado %}<a href="{% url 'staff:empleados:listar' %}">Personal</a>{% endif %}
+      {% if perms.suppliers.view_proveedor %}<a href="{% url 'suppliers:proveedores:listar' %}">Proveedores</a>{% endif %}
+      {% if perms.bookings.view_reserva or user.perfil_cliente %}<a href="{% url 'bookings:listar' %}">Reservas</a>{% endif %}
+      {% if perms.workorders.view_ordenservicio or user.perfil_cliente %}<a href="{% url 'workorders:listar' %}">Órdenes</a>{% endif %}
+      {% if perms.purchasing.view_ordencompra %}<a href="{% url 'purchasing:listar' %}">Compras</a>{% endif %}
+      {% if perms.purchasing.receive_goods or perms.purchasing.manage_all_ordencompra %}<a href="{% url 'purchasing:recepciones_pendientes' %}">Recepciones</a>{% endif %}
+      {% if perms.inventory.view_repuesto %}<a href="{% url 'inventory:repuestos:listar' %}">Inventario</a>{% endif %}
+      {% if perms.inventory.view_operational_reports %}<a href="{% url 'reports:listar' %}">Reportes</a>{% endif %}
+      {% if user.perfil_cliente %}<a href="{% url 'accounts:mi_cuenta' %}">Mi cuenta</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}" class="erp-logout">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Iniciar sesión</a>
+      <a href="{% url 'public_booking:portal' %}">Reservar hora</a>
+    {% endif %}
+  </nav>
+</header>

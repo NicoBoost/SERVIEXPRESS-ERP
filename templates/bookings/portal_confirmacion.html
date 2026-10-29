@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitud recibida | SERVIEXPRESS</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/booking-portal.css' %}">
+</head>
+<body>
+  <header class="portal-header">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">S</span><span>SERVIEXPRESS <small>Taller automotriz</small></span></a>
+    <nav><a href="{% url 'public_booking:portal' %}">Nueva solicitud</a></nav>
+  </header>
+  <main class="portal-shell">
+    <section class="confirmation-card" aria-labelledby="confirmation-title">
+      <span class="confirmation-icon" aria-hidden="true">✓</span>
+      <p class="eyebrow">Solicitud recibida</p>
+      <h1 id="confirmation-title">Tu solicitud fue recibida</h1>
+      <p>El taller revisará la disponibilidad y los datos de tu vehículo antes de confirmar la reserva. Si necesita aclarar algún dato, te contactará usando la información que proporcionaste.</p>
+      <p><strong>Estado:</strong> Pendiente de revisión.</p>
+      {% if was_already_sent %}<p>La solicitud ya estaba recibida y no se duplicó.</p>{% endif %}
+      <p>No se creó una cuenta de usuario. Para consultar o cambiar esta solicitud, comunícate directamente con el taller.</p>
+      <a class="button button-primary" href="{% url 'home' %}">Volver al inicio</a>
+    </section>
+  </main>
+</body>
+</html>

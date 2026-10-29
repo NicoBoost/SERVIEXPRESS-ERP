@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Revisar solicitud | SERVIEXPRESS</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'bookings:solicitudes_publicas' %}">Volver a solicitudes pendientes</a></p>
+  <h1>Revisar solicitud pública</h1>
+  <dl>
+    <dt>Contacto</dt><dd>{{ solicitud.nombre }} {{ solicitud.apellido }} · {{ solicitud.correo }} · {{ solicitud.telefono }}</dd>
+    <dt>Vehículo</dt><dd>{{ solicitud.patente }} · {{ solicitud.marca }} {{ solicitud.modelo }} ({{ solicitud.anio }})</dd>
+    <dt>Servicio</dt><dd>{{ solicitud.servicio.nombre }} ({{ solicitud.duracion_minutos }} minutos)</dd>
+    <dt>Horario solicitado</dt><dd>{{ solicitud.inicio|date:"d/m/Y H:i" }}</dd>
+  </dl>
+  {% if posibles_clientes %}
+    <aside role="note">
+      <h2>Posibles coincidencias</h2>
+      <p>Coincidencia exacta de nombre, apellido, correo y teléfono normalizados. Revisa la identidad antes de vincular.</p>
+      <ul>{% for cliente in posibles_clientes %}<li>{{ cliente.nombre }} {{ cliente.apellido }} · {{ cliente.documento }}</li>{% endfor %}</ul>
+    </aside>
+  {% endif %}
+  {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <p>{{ form.cliente.label_tag }} {{ form.cliente }} {{ form.cliente.errors }}</p>
+    <p>{{ form.crear_cliente }} {{ form.crear_cliente.label_tag }}</p>
+    <p>{{ form.documento.label_tag }} {{ form.documento }} {{ form.documento.errors }}</p>
+    <p>{{ form.inicio.label_tag }} {{ form.inicio }} {{ form.inicio.errors }}<br>
+      <small>Puedes proponer otro horario; se validará contra la agenda antes de guardar.</small>
+    </p>
+    <button type="submit" name="accion" value="crear_reserva">Vincular cliente y crear reserva</button>
+    <button type="submit" name="accion" value="rechazar" formnovalidate>Rechazar solicitud</button>
+  </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Solicitudes públicas | SERVIEXPRESS</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'bookings:listar' %}">Volver a reservas</a></p>
+  <h1>Solicitudes públicas pendientes</h1>
+  {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <div class="erp-table-scroll">
+    <table>
+      <thead><tr><th>Fecha solicitada</th><th>Contacto</th><th>Vehículo</th><th>Servicio</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for solicitud in solicitudes %}
+        <tr>
+          <td>{{ solicitud.inicio|date:"d/m/Y H:i" }}</td>
+          <td>{{ solicitud.nombre }} {{ solicitud.apellido }}<br>{{ solicitud.correo }} · {{ solicitud.telefono }}</td>
+          <td>{{ solicitud.patente }} · {{ solicitud.marca }} {{ solicitud.modelo }} ({{ solicitud.anio }})</td>
+          <td>{{ solicitud.servicio.nombre }}</td>
+          <td>{{ solicitud.get_estado_display }}</td>
+          <td><a href="{% url 'bookings:revisar_solicitud_publica' solicitud.pk %}">Revisar</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">No hay solicitudes pendientes de revisión.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | SERVIEXPRESS ERP{% endblock %}
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">SERVIEXPRESS <span class="admin-brand-suffix">| Administración</span></a></h1>
+{% endblock %}
+{% block nav-global %}
+<a class="admin-home-link" href="{% url 'home' %}">Volver al sistema</a>
+{% endblock %}
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}

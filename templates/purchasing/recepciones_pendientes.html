@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Recepciones pendientes | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'purchasing:recepciones' %}">Historial de recepciones</a></p>
+  <h1>Órdenes pendientes de recepción</h1>
+  <table>
+    <thead><tr><th>Orden</th><th>Proveedor</th><th>Estado</th><th>Líneas</th><th>Acción</th></tr></thead>
+    <tbody>
+      {% for orden in ordenes %}
+        <tr>
+          <td><a href="{% url 'purchasing:detalle' orden.pk %}">{{ orden.numero }}</a></td>
+          <td>{{ orden.proveedor.razon_social }}</td>
+          <td>{{ orden.get_estado_display }}</td>
+          <td>{{ orden.detalles.count }}</td>
+          <td><a href="{% url 'purchasing:recepcion_crear' orden.pk %}">Registrar recepción</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No hay órdenes pendientes de recepción.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </main>
+</body>
+</html>

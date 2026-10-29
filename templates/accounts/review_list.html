@@ -1,0 +1,6 @@
+{% load static %}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registros pendientes | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body><header class="account-header"><a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a><a href="{% url 'home' %}">Inicio</a></header><main class="account-container"><h1>Registros de clientes por revisar</h1>
+<div class="account-table-wrap"><table class="account-table"><thead><tr><th>Solicitante</th><th>RUT</th><th>Correo verificado</th><th>Fecha</th><th></th></tr></thead><tbody>
+{% for registro in registros %}<tr><td>{{ registro.usuario.get_full_name }}</td><td>{{ registro.rut }}</td><td>{{ registro.usuario.email }}</td><td>{{ registro.correo_verificado_en|date:"d/m/Y H:i" }}</td><td><a href="{% url 'accounts:revisar_registro' registro.pk %}">Revisar</a></td></tr>{% empty %}<tr><td colspan="5">No hay registros pendientes.</td></tr>{% endfor %}
+</tbody></table></div></main></body></html>

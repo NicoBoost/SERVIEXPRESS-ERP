@@ -1,0 +1,12 @@
+{% load static %}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Revisar identidad | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body><header class="account-header"><a class="account-brand" href="{% url 'accounts:registros_pendientes' %}">Registros pendientes</a></header><main class="account-container account-narrow"><section class="account-card">
+<h1>Verificar identidad del cliente</h1>
+<dl><dt>Nombre</dt><dd>{{ registro.usuario.get_full_name }}</dd><dt>RUT</dt><dd>{{ registro.rut }}</dd><dt>Correo verificado</dt><dd>{{ registro.usuario.email }}</dd><dt>Teléfono</dt><dd>{{ registro.telefono }}</dd></dl>
+<p>Confirma la identidad por un canal válido del taller antes de vincular la ficha. La selección queda auditada.</p>
+{% if form.non_field_errors %}<div class="account-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" class="account-form">{% csrf_token %}
+<p><label for="{{ form.cliente.id_for_label }}">Ficha de cliente</label>{{ form.cliente }}{{ form.cliente.errors }}</p>
+<p>{{ form.identidad_verificada }} <label for="{{ form.identidad_verificada.id_for_label }}">{{ form.identidad_verificada.label }}</label>{{ form.identidad_verificada.errors }}</p>
+<button class="account-button" type="submit">Vincular y habilitar cuenta</button>
+</form></section></main></body></html>

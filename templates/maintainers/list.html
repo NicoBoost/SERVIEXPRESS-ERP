@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>{{ model_name_plural|capfirst }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <h1>{{ model_name_plural|capfirst }}</h1>
+  {% if can_add %}
+    <p><a href="{% url create_url_name %}">Crear {{ model_name }}</a></p>
+  {% endif %}
+  {% if messages %}
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+  {% endif %}
+  <table>
+    <thead><tr><th>Registro</th>{% if model_name == "repuesto" %}<th>Stock actual</th><th>Stock mínimo</th>{% endif %}<th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for object in objects %}
+        <tr>
+          <td>{{ object }}</td>
+          {% if model_name == "repuesto" %}
+            <td>{{ object.stock_actual }}{% if object.stock_actual <= object.stock_minimo %} <strong>Stock bajo</strong>{% endif %}</td>
+            <td>{{ object.stock_minimo }}</td>
+          {% endif %}
+          <td class="{% if not object.activo %}inactive{% endif %}">{% if object.activo %}Activo{% else %}Inactivo{% endif %}</td>
+          <td class="actions">
+            {% if can_change %}
+              <a href="{% url update_url_name object.pk %}">Editar</a>
+              {% if object.activo %}
+                <form method="post" action="{% url deactivate_url_name object.pk %}">
+                  {% csrf_token %}
+                  <button type="submit">Desactivar</button>
+                </form>
+              {% endif %}
+            {% endif %}
+            {% if model_name == "proveedor" and perms.purchasing.view_ordencompra %}
+              <a href="{% url 'purchasing:proveedor' object.pk %}">Historial de compras</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{% if model_name == 'repuesto' %}5{% else %}3{% endif %}">No hay registros.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if is_paginated %}
+    <nav aria-label="Paginación">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+  </main>
+</body>
+</html>

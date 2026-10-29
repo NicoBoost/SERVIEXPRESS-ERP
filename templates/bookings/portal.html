@@ -1,0 +1,184 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Reserva tu hora | SERVIEXPRESS</title>
+  <link rel="stylesheet" href="{% static 'css/booking-portal.css' %}">
+  <script defer src="{% static 'js/booking-portal.js' %}"></script>
+</head>
+<body>
+  <a class="portal-skip-link" href="#booking-form">Saltar al formulario de reserva</a>
+  <header class="portal-header">
+    <a class="brand" href="{% url 'home' %}" aria-label="SERVIEXPRESS, inicio">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>SERVIEXPRESS <small>Taller automotriz</small></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      {% if user.is_authenticated %}
+        <span class="account-name">Hola, {{ user.get_username }}</span>
+        {% if registered_client %}<a href="{% url 'accounts:mi_cuenta' %}">Mi cuenta</a><a href="{% url 'bookings:listar' %}">Mis reservas</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="portal-logout">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+      {% else %}
+        <a href="{{ login_url }}">Ingresar</a>
+        <a href="{% url 'accounts:registrarse' %}">Crear cuenta</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="portal-shell" id="booking-content"
+        data-availability-url="{% url 'public_booking:disponibilidad' %}"
+        data-today="{{ today|date:'Y-m-d' }}"
+        data-registered-client="{{ registered_client|yesno:'true,false' }}">
+    <section class="portal-intro">
+      <p class="eyebrow">Agenda en línea</p>
+      <h1>Reserva una hora para tu vehículo</h1>
+      <p>Cuéntanos qué necesita tu auto y revisa los horarios realmente disponibles.</p>
+      {% if not user.is_authenticated %}
+        <p class="account-prompt">¿Ya eres cliente? <a href="{{ login_url }}">Inicia sesión</a> para elegir un vehículo registrado o <a href="{% url 'accounts:registrarse' %}">crea una cuenta</a>. También puedes continuar como invitado.</p>
+      {% elif has_customer_role and not registered_client %}
+        <p class="account-prompt">Puedes enviar la solicitud como invitado. Si tienes una cuenta de cliente, verifica con el taller que esté asociada a tu ficha.</p>
+      {% endif %}
+    </section>
+
+    <div class="portal-card">
+      <ol class="progress" aria-label="Progreso de la reserva">
+        <li class="is-current" data-progress="1"><span>1</span><small>Servicio</small></li>
+        <li data-progress="2"><span>2</span><small>Vehículo</small></li>
+        <li data-progress="3"><span>3</span><small>Horario</small></li>
+        <li data-progress="4"><span>4</span><small>Contacto</small></li>
+        <li data-progress="5"><span>5</span><small>Revisión</small></li>
+      </ol>
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% if not form.fields.servicio.queryset %}
+        <div class="setup-notice" role="status">
+          <strong>Agenda en preparación</strong>
+          <p>El taller aún no ha publicado servicios y horarios. Comunícate directamente con SERVIEXPRESS para solicitar una hora.</p>
+        </div>
+      {% else %}
+      <form method="post" id="booking-form" novalidate>
+        {% csrf_token %}
+        {{ form.solicitud_id }}
+        <section class="booking-step is-active" data-step="1" aria-labelledby="step-service">
+          <div class="step-heading">
+            <p class="eyebrow">Paso 1 de 5</p>
+            <h2 id="step-service" tabindex="-1">¿Qué servicio necesitas?</h2>
+            <p>El tiempo de atención depende del servicio seleccionado.</p>
+          </div>
+          <div class="service-list">
+            {% for service in form.fields.servicio.queryset %}
+              <label class="service-option">
+                <input type="radio" name="servicio" value="{{ service.pk }}"
+                       {% if form.servicio.value|stringformat:"s" == service.pk|stringformat:"s" %}checked{% endif %}
+                       required>
+                <span class="service-copy">
+                  <strong>{{ service.nombre }}</strong>
+                  {% if service.descripcion %}<span>{{ service.descripcion }}</span>{% endif %}
+                  <small>{{ service.duracion_minutos }} minutos</small>
+                </span>
+                <span class="service-check" aria-hidden="true"></span>
+              </label>
+            {% endfor %}
+          </div>
+          {% if form.servicio.errors %}<p class="field-error" role="alert">{{ form.servicio.errors }}</p>{% endif %}
+          <button type="button" class="button button-primary step-next">Continuar</button>
+        </section>
+
+        <section class="booking-step" data-step="2" aria-labelledby="step-vehicle" hidden>
+          <div class="step-heading">
+            <p class="eyebrow">Paso 2 de 5</p>
+            <h2 id="step-vehicle" tabindex="-1">Identifica tu vehículo</h2>
+            <p>Usaremos estos datos solo para preparar la atención.</p>
+          </div>
+          {% if registered_client %}
+            <label class="field">
+              <span>Vehículo registrado</span>
+              {{ form.vehiculo }}
+              {% if form.vehiculo.errors %}<small class="field-error">{{ form.vehiculo.errors }}</small>{% endif %}
+            </label>
+            {% if not form.fields.vehiculo.queryset %}
+              <p class="setup-notice">Tu ficha no tiene vehículos activos. Comunícate con el taller para actualizarla.</p>
+            {% endif %}
+          {% else %}
+            <div class="field-grid">
+              <label class="field"><span>Patente</span>{{ form.patente }}<small>Ej.: AB1234. No consultaremos ni mostraremos datos de otras personas.</small>{% if form.patente.errors %}<small class="field-error">{{ form.patente.errors }}</small>{% endif %}</label>
+              <label class="field"><span>Marca</span>{{ form.marca }}{% if form.marca.errors %}<small class="field-error">{{ form.marca.errors }}</small>{% endif %}</label>
+              <label class="field"><span>Modelo</span>{{ form.modelo }}{% if form.modelo.errors %}<small class="field-error">{{ form.modelo.errors }}</small>{% endif %}</label>
+              <label class="field"><span>Año</span>{{ form.anio }}{% if form.anio.errors %}<small class="field-error">{{ form.anio.errors }}</small>{% endif %}</label>
+            </div>
+          {% endif %}
+          <div class="step-actions">
+            <button type="button" class="button button-quiet step-back">Atrás</button>
+            <button type="button" class="button button-primary step-next">Continuar</button>
+          </div>
+        </section>
+
+        <section class="booking-step" data-step="3" aria-labelledby="step-date" hidden>
+          <div class="step-heading">
+            <p class="eyebrow">Paso 3 de 5</p>
+            <h2 id="step-date" tabindex="-1">Elige fecha y hora</h2>
+            <p>Solo se muestran espacios compatibles con el horario, servicio y agenda del taller.</p>
+          </div>
+          <label class="field date-field">
+            <span>Fecha</span>
+            <input id="booking-date" type="date" min="{{ today|date:'Y-m-d' }}" required>
+          </label>
+          <div class="availability" aria-live="polite">
+            <p id="availability-message">Selecciona una fecha para consultar los horarios.</p>
+            <div id="slot-list" class="slot-list" role="radiogroup" aria-label="Horas disponibles"></div>
+          </div>
+          {{ form.inicio }}
+          {% if form.inicio.errors %}<p class="field-error" role="alert">{{ form.inicio.errors }}</p>{% endif %}
+          <div class="step-actions">
+            <button type="button" class="button button-quiet step-back">Atrás</button>
+            <button type="button" class="button button-primary step-next">Continuar</button>
+          </div>
+        </section>
+
+        {% if not registered_client %}
+        <section class="booking-step" data-step="4" aria-labelledby="step-contact" hidden>
+          <div class="step-heading">
+            <p class="eyebrow">Paso 4 de 5</p>
+            <h2 id="step-contact" tabindex="-1">¿Cómo te contactamos?</h2>
+            <p>La solicitud queda pendiente de revisión del taller. No crearemos una cuenta automáticamente.</p>
+          </div>
+          <div class="field-grid">
+            <label class="field"><span>Nombre</span>{{ form.nombre }}{% if form.nombre.errors %}<small class="field-error">{{ form.nombre.errors }}</small>{% endif %}</label>
+            <label class="field"><span>Apellido</span>{{ form.apellido }}{% if form.apellido.errors %}<small class="field-error">{{ form.apellido.errors }}</small>{% endif %}</label>
+            <label class="field"><span>Correo electrónico</span>{{ form.correo }}{% if form.correo.errors %}<small class="field-error">{{ form.correo.errors }}</small>{% endif %}</label>
+            <label class="field"><span>Teléfono</span>{{ form.telefono }}{% if form.telefono.errors %}<small class="field-error">{{ form.telefono.errors }}</small>{% endif %}</label>
+          </div>
+          <p class="privacy-note">Al enviar, autorizas al taller a usar estos datos para gestionar esta solicitud de reserva.</p>
+          <div class="step-actions">
+            <button type="button" class="button button-quiet step-back">Atrás</button>
+            <button type="button" class="button button-primary step-next">Revisar solicitud</button>
+          </div>
+        </section>
+        {% endif %}
+
+        <section class="booking-step" data-step="5" aria-labelledby="step-review" hidden>
+          <div class="step-heading">
+            <p class="eyebrow">Paso final</p>
+            <h2 id="step-review" tabindex="-1">Revisa tu solicitud</h2>
+            <p>El taller revisará los datos y se pondrá en contacto para confirmar la atención.</p>
+          </div>
+          <dl class="review-summary" id="review-summary"></dl>
+          <div class="step-actions">
+            <button type="button" class="button button-quiet step-back">Atrás</button>
+            <button type="submit" class="button button-primary submit-booking">Enviar solicitud</button>
+          </div>
+          <p class="submit-status" id="submit-status" aria-live="polite"></p>
+        </section>
+      </form>
+      {% endif %}
+    </div>
+    <p class="portal-footnote">Si no aparecen horas disponibles, el taller aún no ha configurado agenda para esa fecha o no quedan espacios libres. No se mostrarán horarios estimados.</p>
+  </main>
+</body>
+</html>

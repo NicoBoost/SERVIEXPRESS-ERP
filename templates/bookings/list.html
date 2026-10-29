@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Reservas | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <h1>Reservas</h1>
+  {% if perms.bookings.add_reserva or is_customer %}
+    <p><a href="{% url 'bookings:crear' %}">Solicitar reserva</a></p>
+  {% endif %}
+  <form method="get">
+    <label>Buscar <input name="q" value="{{ request.GET.q }}"></label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        {% for value, label in estados %}
+          <option value="{{ value }}" {% if request.GET.estado == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">Filtrar</button>
+  </form>
+  {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <table>
+    <thead><tr><th>Inicio</th><th>Vehículo</th><th>Servicio</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for reserva in reservas %}
+        <tr>
+          <td>{{ reserva.inicio|date:"d/m/Y H:i" }}</td>
+          <td>{{ reserva.vehiculo.patente }}</td>
+          <td>{{ reserva.servicio_solicitado }}</td>
+          <td>{{ reserva.get_estado_display }}</td>
+          <td><a href="{% url 'bookings:detalle' reserva.pk %}">Ver</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No hay reservas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>{{ orden.numero }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'workorders:listar' %}">Volver a órdenes</a></p>
+  <h1>{{ orden.numero }}</h1>
+  {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <dl>
+    <dt>Cliente</dt><dd>{{ orden.cliente.nombre }} {{ orden.cliente.apellido }}</dd>
+    <dt>Vehículo</dt><dd>{{ orden.vehiculo.patente }} — {{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }}</dd>
+    <dt>Estado</dt><dd>{{ orden.get_estado_display }}</dd>
+  </dl>
+  {% if is_customer %}
+    <p>Para consultar el estado de los trabajos, contacte al taller.</p>
+  {% else %}
+    <dl>
+      <dt>Responsable</dt><dd>{{ orden.mecanico|default:"Por asignar" }}</dd>
+      <dt>Diagnóstico</dt><dd>{{ orden.diagnostico|linebreaksbr|default:"—" }}</dd>
+      <dt>Trabajos solicitados</dt><dd>{{ orden.trabajos_solicitados|linebreaksbr|default:"—" }}</dd>
+      <dt>Trabajos realizados</dt><dd>{{ orden.trabajos_realizados|linebreaksbr|default:"—" }}</dd>
+      <dt>Total referencial</dt><dd>{{ orden.total }}</dd>
+    </dl>
+    <h2>Mano de obra</h2>
+    <ul>{% for line in orden.detalles_servicio.all %}<li>{{ line.descripcion }} — {{ line.horas }} h × {{ line.precio_hora }} = {{ line.subtotal }}</li>{% empty %}<li>Sin detalles.</li>{% endfor %}</ul>
+    <h2>Repuestos previstos</h2>
+    <ul>{% for line in orden.detalles_repuesto.all %}<li>{{ line.repuesto.sku }} — {{ line.cantidad }} × {{ line.precio_unitario }} = {{ line.subtotal }}</li>{% empty %}<li>Sin repuestos.</li>{% endfor %}</ul>
+    {% if boleta %}
+      <p><a href="{% url 'billing:pdf' boleta.pk %}">Consultar boleta interna en PDF</a></p>
+    {% elif can_issue_boleta and orden.estado == "TERMINADA" %}
+      <form method="post" action="{% url 'billing:emitir' orden.pk %}">
+        {% csrf_token %}
+        <button type="submit">Emitir boleta interna PDF</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  {% if is_customer and boleta %}<p><a href="{% url 'billing:pdf' boleta.pk %}">Consultar comprobante interno PDF</a></p>{% endif %}
+  {% if can_manage or can_update_assigned %}
+    {% if orden.estado != "TERMINADA" and orden.estado != "ENTREGADA" %}
+      <p><a href="{% url 'workorders:editar' orden.pk %}">Editar orden</a></p>
+      <form method="post" action="{% url 'workorders:estado' orden.pk %}">
+        {% csrf_token %}
+        <label>Avanzar a
+          <select name="estado" required>
+            {% for value, label in estados %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit">Actualizar estado</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  </main>
+</body>
+</html>

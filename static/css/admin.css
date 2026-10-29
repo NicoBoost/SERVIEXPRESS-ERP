@@ -1,0 +1,45 @@
+:root {
+  --primary: #17212b;
+  --secondary: #273743;
+  --accent: #a8202b;
+  --hairline-color: #d7e0e5;
+  --body-bg: #f2f5f7;
+  --darkened-bg: #edf1f3;
+  --selected-bg: #fff3f3;
+}
+body, input, textarea, select, button { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+#header { min-height: 60px; padding: 12px 22px; background: #17212b; color: #fff; }
+#branding h1, #branding h1 a:link, #branding h1 a:visited { color: #fff; font-weight: 800; letter-spacing: .025em; }
+.admin-brand-suffix, .admin-home-link { color: #fff; }
+.admin-brand-suffix { font-weight: 400; }
+#user-tools { color: #e7edf1; }
+#user-tools a { color: #fff; }
+#user-tools a:focus, #user-tools a:hover { color: #fff; text-decoration: underline; }
+#site-name { font-size: 1.15rem; }
+#content { width: min(100% - 32px, 1480px); margin: 24px auto 48px; }
+#content-main { min-width: 0; }
+#content h1 { color: #17212b; font-size: clamp(1.55rem, 3vw, 2rem); }
+.module, .inline-group, .submit-row, #changelist, #changelist-filter { border-color: #d7e0e5; border-radius: 9px; }
+.module h2, .module caption, .inline-group h2 { background: #273743; }
+.module table th, #changelist table thead th { background: #edf1f3; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { min-height: 38px; border-radius: 6px; font-weight: 650; }
+input:focus, textarea:focus, select:focus, .form-row:focus-within { outline: 3px solid #155eb0; outline-offset: 2px; }
+.messagelist li { border-radius: 7px; box-shadow: none; }
+#changelist-filter { margin-top: 14px; }
+#changelist-filter h2 { border-radius: 8px 8px 0 0; background: #273743; }
+#changelist-form .results { overflow-x: auto; }
+#changelist-form .results table { min-width: 640px; }
+.aligned .form-row, .form-row { padding: 12px 14px; }
+.help, p.help, form p.help { color: #52616c; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #155eb0; outline-offset: 3px; }
+@media (max-width: 767px) {
+  #content { width: calc(100% - 20px); margin: 16px auto 32px; }
+  #header { padding: 10px 14px; }
+  #user-tools { float: none; margin: 8px 0 0; text-align: left; }
+  #changelist-filter { float: none; width: 100%; margin: 14px 0 0; }
+  #changelist-filter ul { padding: 6px 12px; }
+  #changelist #toolbar { height: auto; padding: 10px; }
+  #changelist #toolbar form { display: flex; flex-wrap: wrap; gap: 8px; }
+  #changelist #toolbar input[type=search] { flex: 1 1 180px; min-width: 0; }
+  .submit-row { position: static; display: flex; flex-wrap: wrap; gap: 8px; }
+}

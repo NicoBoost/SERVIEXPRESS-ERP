@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>Ajustar inventario | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'inventory:repuestos:listar' %}">Volver a repuestos</a></p>
+  <h1>Registrar movimiento de inventario</h1>
+  {% if messages %}
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Registrar movimiento</button>
+  </form>
+  </main>
+</body>
+</html>

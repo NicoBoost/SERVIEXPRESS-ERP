@@ -1,0 +1,6 @@
+{% load static %}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Editar vehículo | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body><a class="account-skip-link" href="#account-content">Saltar al contenido</a><header class="account-header"><a class="account-brand" href="{% url 'accounts:vehiculos' %}">Mis vehículos</a></header><main class="account-container account-narrow" id="account-content"><section class="account-card">
+<h1>Editar vehículo {{ vehiculo.patente }}</h1><p>La patente no se puede cambiar en línea. Contacta al taller si necesita corregirse.</p>
+<form method="post" class="account-form">{% csrf_token %}{{ form.as_p }}<button class="account-button" type="submit">Guardar cambios</button></form>
+</section></main></body></html>

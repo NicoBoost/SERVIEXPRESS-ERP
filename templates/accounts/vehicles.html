@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mis vehículos | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body>
+<a class="account-skip-link" href="#account-content">Saltar al contenido</a>
+<header class="account-header"><a class="account-brand" href="{% url 'accounts:mi_cuenta' %}">Mi cuenta SERVIEXPRESS</a><nav class="account-nav"><a href="{% url 'public_booking:portal' %}">Reservar hora</a><a href="{% url 'accounts:mi_cuenta' %}">Volver a mi cuenta</a></nav></header>
+<main class="account-container" id="account-content">
+  <h1>Mis vehículos</h1>
+  {% if messages %}{% for message in messages %}<p class="account-message success" role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <section class="account-section">
+    <h2>Vehículos asociados a tu ficha</h2>
+    <div class="account-table-wrap"><table class="account-table"><thead><tr><th>Patente</th><th>Marca/modelo</th><th>Año</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      {% for vehiculo in vehiculos %}
+      <tr><td>{{ vehiculo.patente }}</td><td>{{ vehiculo.marca }} {{ vehiculo.modelo }}</td><td>{{ vehiculo.anio }}</td><td>{% if vehiculo.activo %}Activo{% else %}Inactivo{% endif %}</td><td>
+        {% if vehiculo.activo %}
+          <a href="{% url 'accounts:editar_vehiculo' vehiculo.pk %}">Editar datos</a>
+          <form method="post" action="{% url 'accounts:retirar_vehiculo' vehiculo.pk %}" class="account-inline">{% csrf_token %}<button type="submit">Retirar de mi lista</button></form>
+        {% endif %}
+      </td></tr>
+      {% empty %}<tr><td colspan="5">No hay vehículos asociados.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="account-section account-vehicle-form">
+    <h2>Agregar vehículo</h2>
+    <p class="account-hint">No podrás asociar una patente que ya esté registrada. El taller deberá revisar esos casos para evitar apropiaciones.</p>
+    {% if form.non_field_errors %}<div class="account-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="account-form">{% csrf_token %}
+      <p><label for="{{ form.patente.id_for_label }}">Patente</label>{{ form.patente }}{{ form.patente.errors }}</p>
+      <p><label for="{{ form.marca.id_for_label }}">Marca</label>{{ form.marca }}{{ form.marca.errors }}</p>
+      <p><label for="{{ form.modelo.id_for_label }}">Modelo</label>{{ form.modelo }}{{ form.modelo.errors }}</p>
+      <p><label for="{{ form.anio.id_for_label }}">Año</label>{{ form.anio }}{{ form.anio.errors }}</p>
+      <button class="account-button" type="submit">Agregar vehículo</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

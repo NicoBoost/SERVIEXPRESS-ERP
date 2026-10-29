@@ -1,0 +1,14 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verificación | SERVIEXPRESS</title><link rel="stylesheet" href="{% static 'css/accounts.css' %}"></head>
+<body><header class="account-header"><a class="account-brand" href="{% url 'home' %}">SERVIEXPRESS</a></header>
+<main class="account-container account-narrow"><section class="account-card">
+{% if verified %}
+  <h1>Correo verificado</h1>
+  {% if review_pending %}<p class="account-message">El correo está verificado, pero el taller debe revisar y vincular tu ficha antes de habilitar el inicio de sesión.</p>
+  {% else %}<p class="account-message success">Tu cuenta ya está habilitada.</p><a class="account-button" href="{% url 'login' %}">Iniciar sesión</a>{% endif %}
+{% else %}
+  <h1>No se pudo verificar</h1><p class="account-error">{{ errors|join:" " }}</p><a href="{% url 'accounts:reenviar_verificacion' %}">Solicitar un nuevo enlace</a>
+{% endif %}
+</section></main></body></html>

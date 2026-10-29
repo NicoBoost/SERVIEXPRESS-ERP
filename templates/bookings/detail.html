@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/serviexpress.css' %}">
+  <title>{{ reserva }} | SERVIEXPRESS ERP</title>
+</head>
+<body class="erp-page">
+  {% include "includes/internal_header.html" %}
+  <main class="erp-main" id="main-content">
+  <p><a href="{% url 'bookings:listar' %}">Volver a reservas</a></p>
+  <h1>Reserva #{{ reserva.pk }}</h1>
+  {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <dl>
+    <dt>Cliente</dt><dd>{{ reserva.cliente.nombre }} {{ reserva.cliente.apellido }}</dd>
+    <dt>Vehículo</dt><dd>{{ reserva.vehiculo.patente }} — {{ reserva.vehiculo.marca }} {{ reserva.vehiculo.modelo }}</dd>
+    <dt>Inicio</dt><dd>{{ reserva.inicio|date:"d/m/Y H:i" }}</dd>
+    <dt>Duración</dt><dd>{{ reserva.duracion_minutos }} minutos</dd>
+    <dt>Mecánico</dt><dd>{{ reserva.mecanico|default:"Por asignar" }}</dd>
+    <dt>Servicio</dt><dd>{{ reserva.servicio_solicitado }}</dd>
+    <dt>Estado</dt><dd>{{ reserva.get_estado_display }}</dd>
+    {% if not is_customer %}<dt>Observaciones</dt><dd>{{ reserva.observaciones|default:"—" }}</dd>{% endif %}
+  </dl>
+  {% if perms.bookings.manage_all_reservas and reserva.estado != "CANCELADA" and reserva.estado != "COMPLETADA" %}
+    <p><a href="{% url 'bookings:editar' reserva.pk %}">Editar</a></p>
+  {% endif %}
+  {% if perms.bookings.manage_all_reservas and reserva.estado == "PENDIENTE" %}
+    <form method="post" action="{% url 'bookings:confirmar' reserva.pk %}">
+      {% csrf_token %}
+      <button type="submit">Confirmar reserva</button>
+    </form>
+  {% endif %}
+  {% if reserva.estado == "PENDIENTE" or reserva.estado == "CONFIRMADA" %}
+    <form method="post" action="{% url 'bookings:cancelar' reserva.pk %}">
+      {% csrf_token %}
+      <button type="submit">Cancelar reserva</button>
+    </form>
+  {% endif %}
+  </main>
+</body>
+</html>
