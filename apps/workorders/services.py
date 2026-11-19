@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 
 from apps.bookings.models import Reserva
+from apps.core.services.outbox import enqueue_workorder_event
 from apps.inventory.services import consumir_repuesto_orden
 from apps.workorders.models import OrdenServicio
 
@@ -38,6 +39,14 @@ def abrir_orden(*, datos, usuario):
     )
     orden.full_clean()
     orden.save()
+    enqueue_workorder_event(
+        action="workorder.opened",
+        order_id=orden.pk,
+        order_number=orden.numero,
+        actor_user_id=usuario.pk,
+        to_state=orden.estado,
+        dedupe_key=f"workorder:opened:{orden.pk}",
+    )
     if reserva:
         reserva.estado = Reserva.Estado.EN_ATENCION
         reserva.save(update_fields=("estado", "actualizado_en"))
@@ -69,10 +78,26 @@ def actualizar_orden(*, orden_id, datos, usuario):
         reserva.pk if reserva else None
     ) != orden.reserva_id:
         raise ValidationError("El vehículo y la reserva no se pueden cambiar en una orden abierta.")
+    changed_fields = [
+        field
+        for field, value in datos.items()
+        if getattr(orden, field) != value
+    ]
     for field, value in datos.items():
         setattr(orden, field, value)
     orden.full_clean()
     orden.save()
+    if changed_fields:
+        enqueue_workorder_event(
+            action="workorder.updated",
+            order_id=orden.pk,
+            order_number=orden.numero,
+            actor_user_id=usuario.pk,
+            changed_fields=changed_fields,
+            dedupe_key=(
+                f"workorder:updated:{orden.pk}:{orden.actualizado_en.isoformat()}"
+            ),
+        )
     return orden
 
 
@@ -122,8 +147,20 @@ def cambiar_estado_orden(*, orden_id, estado, usuario):
                 detalle_id=detalle.pk,
                 usuario_id=usuario.pk,
             )
+    previous_state = orden.estado
     orden.estado = estado
     orden.save(update_fields=("estado", "actualizado_en"))
+    enqueue_workorder_event(
+        action="workorder.state_changed",
+        order_id=orden.pk,
+        order_number=orden.numero,
+        actor_user_id=usuario.pk,
+        from_state=previous_state,
+        to_state=estado,
+        dedupe_key=(
+            f"workorder:state:{orden.pk}:{orden.actualizado_en.isoformat()}"
+        ),
+    )
     if estado == OrdenServicio.Estado.TERMINADA and orden.reserva_id:
         reserva = Reserva.objects.select_for_update().get(pk=orden.reserva_id)
         reserva.estado = Reserva.Estado.COMPLETADA

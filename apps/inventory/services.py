@@ -4,6 +4,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.services.outbox import enqueue_audit_event
 from apps.inventory.models import MovimientoInventario, Repuesto
 
 
@@ -48,6 +49,17 @@ def ajustar_stock(
                         observacion,
                     ],
                 )
+            enqueue_audit_event(
+                action="inventory.stock_adjusted",
+                target_type="part",
+                target_id=repuesto_id,
+                actor_user_id=usuario_id,
+                metadata={
+                    "movement_type": tipo,
+                    "delta": delta,
+                    "employee_id": empleado_id,
+                },
+            )
             return
         actualizacion = Repuesto.objects.filter(pk=repuesto_id)
         if delta < 0:
@@ -61,7 +73,7 @@ def ajustar_stock(
                 Repuesto.objects.get(pk=repuesto_id)
             raise ValidationError(_("Stock insuficiente para registrar la salida."))
         repuesto = Repuesto.objects.get(pk=repuesto_id)
-        MovimientoInventario.objects.create(
+        movimiento = MovimientoInventario.objects.create(
             repuesto=repuesto,
             registrado_por_id=empleado_id,
             registrado_por_usuario_id=usuario_id,
@@ -69,6 +81,18 @@ def ajustar_stock(
             delta=delta,
             referencia=referencia,
             observacion=observacion,
+        )
+        enqueue_audit_event(
+            action="inventory.stock_adjusted",
+            target_type="part",
+            target_id=repuesto_id,
+            actor_user_id=usuario_id,
+            metadata={
+                "movement_type": tipo,
+                "delta": delta,
+                "employee_id": empleado_id,
+            },
+            dedupe_key=f"inventory:movement:{movimiento.pk}",
         )
 
 
@@ -91,6 +115,14 @@ def registrar_entrada_recepcion(*, detalle_id: int, usuario_id: int) -> None:
                 "PKG_SERVIEXPRESS_ITER3.REGISTRAR_ENTRADA_RECEPCION",
                 [detalle.pk, usuario_id],
             )
+        enqueue_audit_event(
+            action="inventory.receipt_stocked",
+            target_type="receipt_detail",
+            target_id=detalle.pk,
+            actor_user_id=usuario_id,
+            metadata={"accepted_quantity": detalle.cantidad_aceptada},
+            dedupe_key=f"inventory:receipt-detail:{detalle.pk}",
+        )
         return
     actualizadas = Repuesto.objects.filter(
         pk=detalle.detalle_orden.repuesto_id
@@ -113,6 +145,14 @@ def registrar_entrada_recepcion(*, detalle_id: int, usuario_id: int) -> None:
             detalle.observaciones or detalle.recepcion.observaciones
         )[:500],
     )
+    enqueue_audit_event(
+        action="inventory.receipt_stocked",
+        target_type="receipt_detail",
+        target_id=detalle.pk,
+        actor_user_id=usuario_id,
+        metadata={"accepted_quantity": detalle.cantidad_aceptada},
+        dedupe_key=f"inventory:receipt-detail:{detalle.pk}",
+    )
 
 
 @transaction.atomic
@@ -132,6 +172,14 @@ def consumir_repuesto_orden(*, detalle_id: int, usuario_id: int) -> None:
                 "PKG_SERVIEXPRESS_ITER3.CONSUMIR_REPUESTO_ORDEN",
                 [detalle.pk, usuario_id],
             )
+        enqueue_audit_event(
+            action="inventory.workorder_part_consumed",
+            target_type="workorder_part_detail",
+            target_id=detalle.pk,
+            actor_user_id=usuario_id,
+            metadata={"quantity": detalle.cantidad},
+            dedupe_key=f"inventory:workorder-part:{detalle.pk}",
+        )
         return
     actualizadas = Repuesto.objects.filter(
         pk=detalle.repuesto_id,
@@ -154,4 +202,12 @@ def consumir_repuesto_orden(*, detalle_id: int, usuario_id: int) -> None:
         delta=-detalle.cantidad,
         referencia=detalle.orden.numero,
         observacion=f"Consumo aplicado al finalizar la orden {detalle.orden.numero}.",
+    )
+    enqueue_audit_event(
+        action="inventory.workorder_part_consumed",
+        target_type="workorder_part_detail",
+        target_id=detalle.pk,
+        actor_user_id=usuario_id,
+        metadata={"quantity": detalle.cantidad},
+        dedupe_key=f"inventory:workorder-part:{detalle.pk}",
     )

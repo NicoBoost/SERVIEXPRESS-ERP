@@ -152,7 +152,7 @@ def construir_reporte(*, usuario, filtros):
             for row in registros.order_by("-creado_en")
         ]
     elif tipo == "stock_bajo":
-        registros = Repuesto.objects.filter(activo=True, stock_actual__lte=F("stock_minimo"))
+        registros = Repuesto.objects.filter(activo=True, stock_actual__lt=F("stock_minimo"))
         columnas = ("SKU", "Repuesto", "Stock actual", "Stock mínimo", "Precio de referencia")
         filas = [
             (row.sku, row.nombre, row.stock_actual, row.stock_minimo, row.precio_referencia)

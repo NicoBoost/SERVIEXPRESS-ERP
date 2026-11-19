@@ -24,7 +24,7 @@
         <tr>
           <td>{{ object }}</td>
           {% if model_name == "repuesto" %}
-            <td>{{ object.stock_actual }}{% if object.stock_actual <= object.stock_minimo %} <strong>Stock bajo</strong>{% endif %}</td>
+            <td>{{ object.stock_actual }}{% if object.stock_actual < object.stock_minimo %} <strong>Stock bajo</strong>{% endif %}</td>
             <td>{{ object.stock_minimo }}</td>
           {% endif %}
           <td class="{% if not object.activo %}inactive{% endif %}">{% if object.activo %}Activo{% else %}Inactivo{% endif %}</td>

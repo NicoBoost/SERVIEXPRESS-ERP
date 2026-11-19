@@ -1,13 +1,16 @@
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.bookings.models import Reserva
+from apps.bookings.models import HorarioAtencion, Reserva, ServicioAgendable
+from apps.bookings.public_services import horarios_disponibles
 from apps.bookings.services import cancelar_reserva, confirmar_reserva, crear_reserva
 from apps.customers.models import Cliente, Vehiculo
 from apps.staff.models import Empleado
@@ -20,6 +23,43 @@ def proximo_dia_habil():
     while fecha.weekday() >= 5:
         fecha += timedelta(days=1)
     return fecha.replace(hour=10, minute=0, second=0, microsecond=0)
+
+
+class SeedAgendaCommandTests(TestCase):
+    def test_crea_configuracion_recurrente_y_ofrece_horas(self):
+        call_command("seed_agenda", stdout=StringIO())
+
+        mecanico = Empleado.objects.get(documento="SEED-AGENDA-001")
+        self.assertTrue(mecanico.activo)
+        self.assertTrue(mecanico.es_mecanico)
+
+        servicios = ServicioAgendable.objects.filter(activo=True)
+        self.assertEqual(servicios.count(), 3)
+        self.assertEqual(
+            set(servicios.values_list("duracion_minutos", flat=True)),
+            {30, 45, 90},
+        )
+        self.assertTrue(
+            all(servicio.mecanicos.filter(pk=mecanico.pk).exists() for servicio in servicios)
+        )
+        self.assertEqual(
+            set(HorarioAtencion.objects.values_list("dia_semana", flat=True)),
+            set(range(5)),
+        )
+
+        fecha = timezone.localdate() + timedelta(days=1)
+        while fecha.weekday() >= 5:
+            fecha += timedelta(days=1)
+        servicio = servicios.get(nombre="Cambio de aceite")
+        self.assertTrue(horarios_disponibles(servicio=servicio, fecha=fecha))
+
+    def test_es_idempotente(self):
+        call_command("seed_agenda", stdout=StringIO())
+        call_command("seed_agenda", stdout=StringIO())
+
+        self.assertEqual(Empleado.objects.filter(documento="SEED-AGENDA-001").count(), 1)
+        self.assertEqual(ServicioAgendable.objects.count(), 3)
+        self.assertEqual(HorarioAtencion.objects.count(), 5)
 
 
 class ReservaServiceTests(TestCase):

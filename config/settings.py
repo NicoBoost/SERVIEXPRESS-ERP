@@ -3,12 +3,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
-from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-dev-key-change-me")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY debe configurarse en el entorno del proceso."
+    )
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() == "true"
 _email_verification_required = os.getenv(
     "ACCOUNT_EMAIL_VERIFICATION_REQUIRED",
@@ -118,6 +120,29 @@ elif DATABASE_MODE == "oracle":
 else:
     raise ValueError(
         "SERVIEXPRESS_DATABASE debe ser 'sqlite' u 'oracle'."
+    )
+
+_mongodb_enabled = os.getenv("MONGODB_ENABLED", "False").strip().lower()
+if _mongodb_enabled not in {"true", "false"}:
+    raise ImproperlyConfigured("MONGODB_ENABLED debe ser 'True' o 'False'.")
+MONGODB_ENABLED = _mongodb_enabled == "true"
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017/").strip()
+MONGODB_DATABASE = os.getenv("MONGODB_DATABASE", "serviexpress").strip()
+try:
+    MONGODB_SERVER_SELECTION_TIMEOUT_MS = int(
+        os.getenv("MONGODB_SERVER_SELECTION_TIMEOUT_MS", "5000")
+    )
+except ValueError as error:
+    raise ImproperlyConfigured(
+        "MONGODB_SERVER_SELECTION_TIMEOUT_MS debe ser un entero positivo."
+    ) from error
+if MONGODB_SERVER_SELECTION_TIMEOUT_MS <= 0:
+    raise ImproperlyConfigured(
+        "MONGODB_SERVER_SELECTION_TIMEOUT_MS debe ser un entero positivo."
+    )
+if MONGODB_ENABLED and (not MONGODB_URI or not MONGODB_DATABASE):
+    raise ImproperlyConfigured(
+        "MONGODB_URI y MONGODB_DATABASE son obligatorios cuando MongoDB está habilitado."
     )
 
 AUTH_PASSWORD_VALIDATORS = [

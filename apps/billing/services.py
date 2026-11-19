@@ -6,6 +6,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from apps.billing.models import Boleta
+from apps.core.services.outbox import enqueue_audit_event
 from apps.workorders.models import OrdenServicio
 
 
@@ -73,14 +74,22 @@ def emitir_boleta(*, orden_id, usuario):
                 "PKG_SERVIEXPRESS_ITER3.EMITIR_BOLETA",
                 [orden.pk, folio, emitida_en, total, datos_documento],
             )
-        return Boleta.objects.get(orden_servicio=orden), True
-
-    boleta = Boleta.objects.create(
-        orden_servicio=orden,
-        folio=folio,
-        tipo_documento="INTERNO",
-        emitida_en=emitida_en,
-        total=total,
-        datos_documento=datos_documento,
+        boleta = Boleta.objects.get(orden_servicio=orden)
+    else:
+        boleta = Boleta.objects.create(
+            orden_servicio=orden,
+            folio=folio,
+            tipo_documento="INTERNO",
+            emitida_en=emitida_en,
+            total=total,
+            datos_documento=datos_documento,
+        )
+    enqueue_audit_event(
+        action="billing.internal_document_issued",
+        target_type="internal_document",
+        target_id=boleta.pk,
+        actor_user_id=usuario.pk,
+        metadata={"order_id": orden.pk, "document_type": boleta.tipo_documento},
+        dedupe_key=f"billing:internal-document:{boleta.pk}",
     )
     return boleta, True

@@ -1,0 +1,16 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+  <section class="module" aria-labelledby="outbox-status-heading">
+    <h2 id="outbox-status-heading">Estado del Outbox</h2>
+    <ul>
+      <li>Pendientes: {{ outbox_status.pending }}</li>
+      <li>Fallidos (reintento pendiente): {{ outbox_status.failed }}</li>
+      <li>En procesamiento: {{ outbox_status.processing }}</li>
+      <li>Entregados: {{ outbox_status.delivered }}</li>
+      <li>Procesamientos con lease vencido: {{ outbox_status.expired_processing }}</li>
+      <li>Total: {{ outbox_status.total }}</li>
+    </ul>
+  </section>
+  {{ block.super }}
+{% endblock %}

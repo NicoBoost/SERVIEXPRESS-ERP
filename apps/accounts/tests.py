@@ -2,6 +2,8 @@ import logging
 import re
 from contextlib import redirect_stdout
 from datetime import timedelta
+from email import policy
+from email.parser import BytesParser
 from io import StringIO
 from smtplib import SMTPAuthenticationError
 from unittest.mock import patch
@@ -439,6 +441,7 @@ class RegistroClienteTests(TestCase):
         output = StringIO()
         with override_settings(
             DEBUG=True,
+            ACCOUNT_EMAIL_VERIFICATION_REQUIRED=True,
             EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend",
             EMAIL_HOST="",
             DEFAULT_FROM_EMAIL="SERVIEXPRESS <no-reply@localhost>",
@@ -451,9 +454,12 @@ class RegistroClienteTests(TestCase):
             self.assertTrue(response.context["mail_sent"])
             user = get_user_model().objects.get(email="camila.soto@example.test")
             self.assertFalse(user.is_active)
+            verification_message = BytesParser(policy=policy.default).parsebytes(
+                output.getvalue().encode("utf-8")
+            )
             token_match = re.search(
                 r"/cuentas/verificar-correo/([A-Za-z0-9_-]+)/",
-                output.getvalue(),
+                verification_message.get_content(),
             )
             self.assertIsNotNone(token_match)
             token = token_match.group(1)
@@ -472,11 +478,14 @@ class RegistroClienteTests(TestCase):
                     reverse("accounts:password_reset"),
                     {"email": user.email},
                 )
+            reset_message = BytesParser(policy=policy.default).parsebytes(
+                output.getvalue().encode("utf-8")
+            )
             self.assertRedirects(
                 reset_response,
                 reverse("accounts:password_reset_done"),
             )
-            reset_match = re.search(r"http://testserver\S+", output.getvalue())
+            reset_match = re.search(r"http://testserver\S+", reset_message.get_content())
             self.assertIsNotNone(reset_match)
 
         reset_path = urlsplit(reset_match.group()).path

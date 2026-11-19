@@ -3,6 +3,7 @@ from django.db import IntegrityError, connection, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.core.services.outbox import enqueue_audit_event
 from apps.purchasing.models import (
     DetalleOrdenCompra,
     DetalleRecepcion,
@@ -24,6 +25,14 @@ def crear_orden_compra(*, proveedor, usuario, observaciones=""):
         observaciones=observaciones,
     )
     orden.save()
+    enqueue_audit_event(
+        action="purchasing.order_created",
+        target_type="purchase_order",
+        target_id=orden.pk,
+        actor_user_id=usuario.pk,
+        metadata={"status": orden.estado},
+        dedupe_key=f"purchasing:order-created:{orden.pk}",
+    )
     return orden
 
 
@@ -49,8 +58,19 @@ def cambiar_estado_compra(*, orden_id, nuevo_estado, usuario):
                 "PKG_SERVIEXPRESS_ITER2.VALIDAR_ESTADO_COMPRA",
                 [orden.pk, nuevo_estado],
             )
+    previous_state = orden.estado
     orden.estado = nuevo_estado
     orden.save(update_fields=("estado", "actualizado_en"))
+    enqueue_audit_event(
+        action="purchasing.order_state_changed",
+        target_type="purchase_order",
+        target_id=orden.pk,
+        actor_user_id=usuario.pk,
+        metadata={"from_state": previous_state, "to_state": nuevo_estado},
+        dedupe_key=(
+            f"purchasing:order-state:{orden.pk}:{orden.actualizado_en.isoformat()}"
+        ),
+    )
     return orden
 
 
@@ -172,4 +192,17 @@ def registrar_recepcion(
         else OrdenCompra.Estado.PARCIALMENTE_RECIBIDA
     )
     orden.save(update_fields=("estado", "actualizado_en"))
+    enqueue_audit_event(
+        action="purchasing.receipt_registered",
+        target_type="goods_receipt",
+        target_id=recepcion.pk,
+        actor_user_id=usuario.pk,
+        metadata={
+            "line_count": len(lineas_creadas),
+            "purchase_order_id": orden.pk,
+            "purchase_order_status": orden.estado,
+        },
+        dedupe_key=f"purchasing:receipt:{solicitud_id}",
+        correlation_id=str(solicitud_id),
+    )
     return recepcion, True

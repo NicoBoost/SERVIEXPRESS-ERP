@@ -80,9 +80,17 @@ class ReportesTests(TestCase):
 
     def test_reporte_stock_bajo_y_exportacion_csv(self):
         self.client.force_login(self.usuario)
+        Repuesto.objects.create(
+            sku="REP-AT-MIN",
+            nombre="Filtro justo en mínimo",
+            precio_referencia=Decimal("1000.00"),
+            stock_actual=2,
+            stock_minimo=2,
+        )
         response = self.client.get(reverse("reports:listar"), {"tipo": "stock_bajo"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "REP-LOW-1")
+        self.assertNotContains(response, "REP-AT-MIN")
         response = self.client.get(
             reverse("reports:listar"),
             {"tipo": "stock_bajo", "formato": "csv"},
@@ -90,6 +98,7 @@ class ReportesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/csv", response["Content-Type"])
         self.assertIn(b"REP-LOW-1", response.content)
+        self.assertNotIn(b"REP-AT-MIN", response.content)
 
     def test_reporte_financiero_requiere_permiso_especifico(self):
         with self.assertRaises(PermissionDenied):

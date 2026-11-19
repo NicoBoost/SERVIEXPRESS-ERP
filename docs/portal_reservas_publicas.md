@@ -32,6 +32,19 @@ Sin al menos un servicio activo, horario del día y mecánico activo asignado, n
 ofrecerán horas. Se conserva la regla existente de no agendar en fines de semana ni
 feriados.
 
+Para demostraciones locales con SQLite, `python manage.py seed_agenda` crea un mecánico
+de prueba, tres servicios y horarios recurrentes de lunes a viernes de 09:00 a 17:00,
+con inicios cada 30 minutos. El comando no se ejecuta en Oracle, no sobrescribe horarios
+existentes y no crea reservas. Estos horarios son ficticios: no deben usarse como horario
+real del taller. El modelo actual no guarda precios de servicios ni horarios fechados
+asociados directamente a un mecánico; los mecánicos se asignan a los servicios.
+
+Para pruebas de clientes con SQLite, `python manage.py seed_vehiculos` crea o encuentra
+un vehículo de demostración activo para el primer usuario registrado. Se puede seleccionar
+una cuenta explícitamente con `python manage.py seed_vehiculos --username NOMBRE`. Si no
+hay usuarios, crea un cliente sin cuenta asociada. El comando no se ejecuta en Oracle y
+no cambia los grupos ni permisos de usuarios.
+
 ## Flujo y consistencia
 
 - El cliente registrado inicia sesión y solo puede reservar vehículos activos de su

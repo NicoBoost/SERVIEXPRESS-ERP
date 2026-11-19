@@ -76,6 +76,16 @@ body.erp-page { min-width: 320px; margin: 0; color: var(--erp-ink); background: 
 .erp-home-grid article h2 { margin: 0 0 6px; font-size: 1.1rem; }
 .erp-home-grid article p { color: var(--erp-muted); }
 .erp-home-grid article > a { display: inline-block; margin: 4px 10px 0 0; font-weight: 700; }
+.erp-main .erp-stock-alert { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; padding: 18px 20px; border: 1px solid #8a4300; border-radius: var(--erp-radius); color: #fff; background: #a65300; opacity: 1; transform: translateY(0); transition: opacity 220ms ease, transform 220ms ease; }
+.erp-stock-alert.is-dismissing { opacity: 0; transform: translateY(-8px); }
+.erp-stock-alert[hidden] { display: none; }
+.erp-stock-alert h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.erp-stock-alert p { margin: 0 0 8px; }
+.erp-stock-alert ul { margin: 0 0 10px; padding-left: 22px; }
+.erp-stock-alert a { color: #fff; font-weight: 750; }
+.erp-stock-alert a:hover { color: #fff3d6; }
+.erp-main .erp-stock-alert-close { flex: 0 0 auto; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid rgb(255 255 255 / 70%); border-radius: 7px; color: #fff; background: transparent; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.erp-main .erp-stock-alert-close:hover { background: rgb(0 0 0 / 16%); }
 .admin-brand-suffix { font-weight: 400; }
 .admin-home-link { color: #fff; }
 .erp-table-scroll { max-width: 100%; overflow-x: auto; }
@@ -89,6 +99,10 @@ body.erp-page { min-width: 320px; margin: 0; color: var(--erp-ink); background: 
   .erp-main th, .erp-main td { padding: 10px; }
   .erp-main > form:not(.erp-logout) { padding: 14px; }
   .erp-main button, .erp-main input[type="submit"], .erp-main .button { min-height: 46px; }
+  .erp-stock-alert { gap: 12px; padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .erp-stock-alert { transition: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }

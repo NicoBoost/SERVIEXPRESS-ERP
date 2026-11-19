@@ -6,6 +6,7 @@ from django.db import connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.core.services.outbox import enqueue_audit_event
 from apps.bookings.models import Feriado, Reserva
 
 
@@ -107,6 +108,14 @@ def crear_reserva(*, datos, usuario, solicitud_id=None):
     )
     reserva.full_clean()
     reserva.save()
+    enqueue_audit_event(
+        action="booking.created",
+        target_type="reservation",
+        target_id=reserva.pk,
+        actor_user_id=usuario.pk,
+        metadata={"status": reserva.estado},
+        dedupe_key=f"booking:created:{reserva.pk}",
+    )
     return reserva, True
 
 
@@ -124,6 +133,11 @@ def actualizar_reserva(*, reserva_id, datos, usuario):
         from apps.staff.models import Empleado
 
         Empleado.objects.select_for_update().get(pk=datos["mecanico"].pk)
+    changed_fields = [
+        field
+        for field, value in datos.items()
+        if getattr(reserva, field) != value
+    ]
     _validar_disponibilidad(
         inicio=datos["inicio"],
         duracion_minutos=datos["duracion_minutos"],
@@ -142,6 +156,17 @@ def actualizar_reserva(*, reserva_id, datos, usuario):
         setattr(reserva, field, value)
     reserva.full_clean()
     reserva.save()
+    if changed_fields:
+        enqueue_audit_event(
+            action="booking.updated",
+            target_type="reservation",
+            target_id=reserva.pk,
+            actor_user_id=usuario.pk,
+            metadata={"changed_fields": sorted(changed_fields)},
+            dedupe_key=(
+                f"booking:updated:{reserva.pk}:{reserva.actualizado_en.isoformat()}"
+            ),
+        )
     return reserva
 
 
@@ -156,6 +181,16 @@ def cancelar_reserva(*, reserva_id, usuario):
             raise ValidationError("No puedes cancelar esta reserva.")
     reserva.estado = Reserva.Estado.CANCELADA
     reserva.save(update_fields=("estado", "actualizado_en"))
+    enqueue_audit_event(
+        action="booking.cancelled",
+        target_type="reservation",
+        target_id=reserva.pk,
+        actor_user_id=usuario.pk,
+        metadata={"status": reserva.estado},
+        dedupe_key=(
+            f"booking:cancelled:{reserva.pk}:{reserva.actualizado_en.isoformat()}"
+        ),
+    )
     return reserva
 
 
@@ -168,4 +203,14 @@ def confirmar_reserva(*, reserva_id, usuario):
         raise ValidationError("Solo se pueden confirmar reservas pendientes.")
     reserva.estado = Reserva.Estado.CONFIRMADA
     reserva.save(update_fields=("estado", "actualizado_en"))
+    enqueue_audit_event(
+        action="booking.confirmed",
+        target_type="reservation",
+        target_id=reserva.pk,
+        actor_user_id=usuario.pk,
+        metadata={"status": reserva.estado},
+        dedupe_key=(
+            f"booking:confirmed:{reserva.pk}:{reserva.actualizado_en.isoformat()}"
+        ),
+    )
     return reserva

@@ -22,8 +22,8 @@ from apps.accounts.rut import (
     normalize_person_name,
     rut_without_separator,
 )
+from apps.core.services.outbox import enqueue_audit_event
 from apps.customers.models import Cliente, Vehiculo
-
 
 logger = logging.getLogger(__name__)
 CONSENT_VERSION = "2026-10"
@@ -231,6 +231,16 @@ def registrar_cliente(
         consentimiento_en=timezone.now(),
         consentimiento_version=CONSENT_VERSION,
     )
+    enqueue_audit_event(
+        action="account.registration_created",
+        target_type="customer_registration",
+        target_id=registration.pk,
+        actor_user_id=user.pk,
+        metadata={
+            "verification_required": settings.ACCOUNT_EMAIL_VERIFICATION_REQUIRED,
+        },
+        dedupe_key=f"account:registration:{registration.pk}",
+    )
     if not settings.ACCOUNT_EMAIL_VERIFICATION_REQUIRED:
         _activate_without_email_verification(registration)
         return registration, False
@@ -323,6 +333,14 @@ def verificar_correo(*, token):
                 "estado",
             )
         )
+        enqueue_audit_event(
+            action="account.email_verified",
+            target_type="customer_registration",
+            target_id=registration.pk,
+            actor_user_id=registration.usuario_id,
+            metadata={"status": registration.estado},
+            dedupe_key=f"account:email-verified:{registration.pk}",
+        )
         return RegistroCliente.Estado.COMPLETADO
     if not candidates:
         client = Cliente(
@@ -348,6 +366,14 @@ def verificar_correo(*, token):
                     "estado",
                 )
             )
+            enqueue_audit_event(
+                action="account.email_verified",
+                target_type="customer_registration",
+                target_id=registration.pk,
+                actor_user_id=registration.usuario_id,
+                metadata={"status": registration.estado},
+                dedupe_key=f"account:email-verified:{registration.pk}",
+            )
             return registration.estado
         client.usuario = registration.usuario
         client.save(update_fields=("usuario", "actualizado_en"))
@@ -365,6 +391,14 @@ def verificar_correo(*, token):
             "cliente",
             "estado",
         )
+    )
+    enqueue_audit_event(
+        action="account.email_verified",
+        target_type="customer_registration",
+        target_id=registration.pk,
+        actor_user_id=registration.usuario_id,
+        metadata={"status": registration.estado},
+        dedupe_key=f"account:email-verified:{registration.pk}",
     )
     return registration.estado
 
@@ -418,6 +452,14 @@ def vincular_registro_cliente(
     registration.usuario.save(update_fields=("is_active",))
     registration.save(
         update_fields=("cliente", "estado", "revisado_por", "revisado_en")
+    )
+    enqueue_audit_event(
+        action="account.registration_linked",
+        target_type="customer_registration",
+        target_id=registration.pk,
+        actor_user_id=usuario.pk,
+        metadata={"status": registration.estado},
+        dedupe_key=f"account:registration-linked:{registration.pk}",
     )
     return registration
 

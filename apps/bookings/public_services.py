@@ -8,6 +8,7 @@ from django.db.models import Value
 from django.db.models.functions import Lower, Replace, Trim, Upper
 from django.utils import timezone
 
+from apps.core.services.outbox import enqueue_audit_event
 from apps.bookings.models import (
     BloqueoAgenda,
     Feriado,
@@ -257,6 +258,14 @@ def crear_reserva_registrada(*, usuario, servicio_id, vehiculo_id, inicio):
     )
     reserva.full_clean()
     reserva.save()
+    enqueue_audit_event(
+        action="booking.created",
+        target_type="reservation",
+        target_id=reserva.pk,
+        actor_user_id=usuario.pk,
+        metadata={"status": reserva.estado},
+        dedupe_key=f"booking:created:{reserva.pk}",
+    )
     return reserva
 
 
@@ -308,6 +317,18 @@ def crear_solicitud_invitado(*, datos, solicitud_id=None):
         if existente:
             return existente, False
         raise
+    enqueue_audit_event(
+        action="booking.public_request_created",
+        target_type="public_reservation_request",
+        target_id=str(solicitud.solicitud_id),
+        actor_user_id=None,
+        metadata={
+            "service_id": servicio.pk,
+            "status": solicitud.estado,
+        },
+        dedupe_key=f"booking:public-request-created:{solicitud.solicitud_id}",
+        correlation_id=str(solicitud.solicitud_id),
+    )
     return solicitud, True
 
 
@@ -452,6 +473,18 @@ def revisar_solicitud_publica(
     solicitud.reserva = reserva
     solicitud.estado = SolicitudReservaPublica.Estado.RESERVA_CREADA
     solicitud.save(update_fields=("reserva", "estado"))
+    enqueue_audit_event(
+        action="booking.public_request_reviewed",
+        target_type="public_reservation_request",
+        target_id=str(solicitud.solicitud_id),
+        actor_user_id=usuario.pk,
+        metadata={
+            "status": solicitud.estado,
+            "reservation_id": reserva.pk,
+        },
+        dedupe_key=f"booking:public-request-reviewed:{solicitud.solicitud_id}",
+        correlation_id=str(solicitud.solicitud_id),
+    )
     return reserva
 
 
@@ -464,4 +497,13 @@ def rechazar_solicitud_publica(*, solicitud_id, usuario):
         raise ValidationError("La solicitud ya fue revisada.")
     solicitud.estado = SolicitudReservaPublica.Estado.RECHAZADA
     solicitud.save(update_fields=("estado",))
+    enqueue_audit_event(
+        action="booking.public_request_rejected",
+        target_type="public_reservation_request",
+        target_id=str(solicitud.solicitud_id),
+        actor_user_id=usuario.pk,
+        metadata={"status": solicitud.estado},
+        dedupe_key=f"booking:public-request-reviewed:{solicitud.solicitud_id}",
+        correlation_id=str(solicitud.solicitud_id),
+    )
     return solicitud

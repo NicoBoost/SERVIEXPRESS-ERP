@@ -204,7 +204,7 @@ class OrdenCompraEstadoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         _require_purchase_manager(request.user)
         orden = get_object_or_404(OrdenCompra, pk=pk)
-        form = EstadoCompraForm(request.POST)
+        form = EstadoCompraForm(request.POST, orden=orden)
         if form.is_valid():
             try:
                 cambiar_estado_compra(

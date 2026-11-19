@@ -2,7 +2,6 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-.env
 *.sqlite3
 .pytest_cache/
 .coverage
@@ -10,3 +9,10 @@ htmlcov/
 .vscode/
 .idea/
 .DS_Store
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.env.backup
+
+# Doppler local configuration

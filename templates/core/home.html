@@ -24,6 +24,27 @@
     </nav>
   </header>
   <main class="erp-main" id="main-content">
+  {% if repuestos_stock_bajo %}
+    <section class="erp-stock-alert" role="alert" aria-labelledby="stock-alert-title">
+      <div class="erp-stock-alert-content">
+        <h2 id="stock-alert-title">Stock bajo</h2>
+        <p>Estos repuestos están en su nivel mínimo o por debajo:</p>
+        <ul>
+          {% for repuesto in repuestos_stock_bajo %}
+            <li>
+              <strong>{{ repuesto.nombre }}</strong>
+              ({{ repuesto.sku }}): {{ repuesto.stock_actual }} disponibles,
+              mínimo {{ repuesto.stock_minimo }}.
+            </li>
+          {% endfor %}
+        </ul>
+        <a href="{% url 'inventory:repuestos:listar' %}">Revisar inventario</a>
+      </div>
+      <button class="erp-stock-alert-close" type="button" aria-label="Cerrar alerta de stock bajo">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </section>
+  {% endif %}
   <section class="erp-home-intro" aria-labelledby="home-title">
     <p class="erp-eyebrow">Plataforma de servicio automotriz</p>
     <h1 id="home-title">SERVIEXPRESS ERP</h1>
@@ -78,5 +99,8 @@
     {% endif %}
   </section>
   </main>
+  {% if repuestos_stock_bajo %}
+    <script src="{% static 'js/stock-alert.js' %}" defer></script>
+  {% endif %}
 </body>
 </html>

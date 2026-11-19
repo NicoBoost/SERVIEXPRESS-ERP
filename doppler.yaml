@@ -1,0 +1,3 @@
+setup:
+  project: SI_SERVI
+  config: dev

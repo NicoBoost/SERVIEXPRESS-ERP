@@ -135,6 +135,31 @@ class OrdenCompraTests(TestCase):
         self.repuesto.refresh_from_db()
         self.assertEqual(self.repuesto.stock_actual, 3)
 
+    def test_gestionar_estado_pasa_orden_al_formulario(self):
+        orden = crear_orden_compra(
+            proveedor=self.proveedor,
+            usuario=self.usuario,
+        )
+        DetalleOrdenCompra.objects.create(
+            orden=orden,
+            repuesto=self.repuesto,
+            cantidad=1,
+            precio_unitario=Decimal("3000.00"),
+        )
+        self.client.force_login(self.usuario)
+
+        response = self.client.post(
+            reverse("purchasing:estado", args=(orden.pk,)),
+            {"estado": OrdenCompra.Estado.ENVIADA},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("purchasing:detalle", args=(orden.pk,)),
+        )
+        orden.refresh_from_db()
+        self.assertEqual(orden.estado, OrdenCompra.Estado.ENVIADA)
+
     def crear_orden_enviada(self, cantidad=5):
         orden = crear_orden_compra(
             proveedor=self.proveedor,

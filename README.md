@@ -22,17 +22,20 @@ Base de proyecto para el Sistema de Gestión Integral del Taller Mecánico SERVI
    - Windows: `py -m venv .venv`
    - PowerShell: `.\.venv\Scripts\Activate.ps1`
 2. Instalar dependencias: `pip install -r requirements.txt`
-3. Copiar `.env.example` a `.env`. En desarrollo local, `SERVIEXPRESS_DATABASE=sqlite`
-   usa `db.sqlite3` dentro del proyecto y no requiere Oracle. Para trabajar contra Oracle,
-   cambiar a `SERVIEXPRESS_DATABASE=oracle` y completar los valores Oracle. Configure un
-   `DJANGO_SECRET_KEY` aleatorio y propio fuera de desarrollo.
-4. Comprobar configuración: `python manage.py check`
-5. Ejecutar pruebas de humo: `python manage.py test`
-6. Generar/revisar migraciones con `python manage.py makemigrations --check --dry-run`.
-   Aplicar migraciones con `python manage.py migrate` solo después de confirmar el backend
+3. Configure las variables del entorno en Doppler (el archivo `.env.example` documenta
+   los nombres y valores de referencia; Django ya no carga archivos `.env`). Para
+   desarrollo local, use `SERVIEXPRESS_DATABASE=sqlite`; Oracle requiere
+   `SERVIEXPRESS_DATABASE=oracle` y sus credenciales. Configure siempre un
+   `DJANGO_SECRET_KEY` aleatorio. No guarde credenciales reales en `.env` ni en el
+   repositorio.
+4. Comprobar configuración: `doppler run -- python manage.py check`
+5. Ejecutar pruebas de humo: `doppler run -- python manage.py test`
+6. Generar/revisar migraciones con
+   `doppler run -- python manage.py makemigrations --check --dry-run`. Aplicar migraciones
+   con `doppler run -- python manage.py migrate` solo después de confirmar el backend
    seleccionado y autorizar cambios en esa base. SQLite es desarrollo/pruebas; Oracle sigue
    siendo la base final.
-7. Iniciar servidor local: `python manage.py runserver`
+7. Iniciar servidor local: `doppler run -- python manage.py runserver`
 
 No se incluye una base Oracle ni credenciales. No ejecutar migraciones contra producción.
 Los flujos ORM funcionan en SQLite para desarrollo/pruebas; las operaciones Oracle usan
@@ -48,7 +51,8 @@ Las boletas generadas son documentos internos, no DTE.
 - `.github/agents/serviexpress.agent.md`: agente personalizado para VS Code/Copilot Chat.
 
 Los recursos del frontend en `static/` se registran mediante `STATICFILES_DIRS` para
-desarrollo local. En despliegue, recopílelos con `python manage.py collectstatic` y
+desarrollo local. En despliegue, recopílelos con
+`doppler run -- python manage.py collectstatic` y
 publíquelos mediante el servidor estático configurado; no use `runserver` en producción.
 
 ## Estado
@@ -61,10 +65,10 @@ y la [guía de despliegue](docs/instalacion_despliegue.md). El portal público e
 mecánicos, horarios y bloqueos según `docs/portal_reservas_publicas.md`.
 
 Para provisionar los cuatro grupos después de aplicar las migraciones aprobadas:
-`python manage.py crear_roles`
+`doppler run -- python manage.py crear_roles`
 
 La creación de migraciones (`makemigrations`) solo genera archivos locales. Aplicarlas
-(`migrate`) cambia el esquema de la base; no ejecutar sin autorización para la instancia
+(`doppler run -- python manage.py migrate`) cambia el esquema de la base; no ejecutar sin autorización para la instancia
 de desarrollo correspondiente. Los procedimientos Oracle deben instalarse por separado según
 `database/plsql/README.md`. La emisión produce comprobantes internos y no incorpora
 folios o datos tributarios oficiales chilenos.
@@ -85,18 +89,19 @@ RUT o correo coincide con una ficha existente, la cuenta queda activa pero la fi
 requiere revisión del taller antes de habilitar el área privada. En producción, elimina
 la variable o configúrala como `True`; el valor predeterminado del código es `True`.
 
-En desarrollo, `.env.example` selecciona `django.core.mail.backends.console.EmailBackend`:
+En desarrollo, configure `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`
+en Doppler (es también el backend predeterminado cuando `DJANGO_DEBUG=True` y
+`EMAIL_BACKEND` no está definido):
 los correos de recuperación y, cuando se habilita la verificación, los de verificación se
-imprimen en la terminal donde se ejecuta `python manage.py runserver`, con sus enlaces de
-un solo uso. También es el backend predeterminado cuando `DJANGO_DEBUG=True` y
-`EMAIL_BACKEND` no está definido. Imprimir un enlace no equivale a verificar la cuenta.
+imprimen en la terminal donde se ejecuta `doppler run -- python manage.py runserver`,
+con sus enlaces de un solo uso. Imprimir un enlace no equivale a verificar la cuenta.
 
 Para SMTP, defina `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`,
 `EMAIL_HOST`, `EMAIL_PORT`, `DEFAULT_FROM_EMAIL` y, según el proveedor,
 `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` y exactamente una de `EMAIL_USE_TLS` o
 `EMAIL_USE_SSL`. Use valores entregados por su proveedor y guarde las credenciales solo
-en `.env` local o en el gestor de secretos; nunca las agregue al repositorio. Fuera de
-desarrollo, SMTP es el backend predeterminado si no se define `EMAIL_BACKEND`, pero se
+en el gestor de secretos; nunca las agregue al repositorio. Fuera de desarrollo, SMTP es
+el backend predeterminado si no se define `EMAIL_BACKEND`, pero se
 requieren host y remitente configurados. La consola no se considera un backend válido
 con `DJANGO_DEBUG=False`. El envío SMTP real depende de las credenciales y la red y no
 se da por probado por estas instrucciones. En producción use un backend de cache
