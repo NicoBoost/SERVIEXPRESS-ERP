@@ -16,3 +16,7 @@ htmlcov/
 .env.backup
 
 # Doppler local configuration
+
+# Django
+*.log
+db.sqlite3
