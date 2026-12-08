@@ -20,3 +20,6 @@ htmlcov/
 # Django
 *.log
 db.sqlite3
+# Backups locales
+SI_SERVI.zip
+*.zip
