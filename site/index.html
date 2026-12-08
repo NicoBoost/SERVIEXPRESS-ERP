@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SERVIEXPRESS ERP | Demostración</title>
+  <meta name="description" content="Interfaz demostrativa responsive para la gestión de un taller mecánico.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <style>
+    .landing { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; background: #fff; }
+    .landing-copy { display:flex; flex-direction:column; justify-content:center; padding: clamp(32px,7vw,100px); background:var(--navy); color:#fff; }
+    .landing-copy .brand-mark { margin-bottom:32px; }
+    .landing-copy h1 { max-width:620px; margin:0 0 16px; font-size:clamp(38px,5vw,64px); line-height:1.02; letter-spacing:-2px; }
+    .landing-copy p { max-width:580px; margin:0 0 28px; color:#bdc9d8; font-size:18px; line-height:1.65; }
+    .landing-actions { display:flex; flex-wrap:wrap; gap:10px; }
+    .landing-preview { display:grid; place-items:center; padding:40px; background:var(--bg); }
+    .preview-card { width:min(620px,100%); aspect-ratio:1.45; border:10px solid #fff; border-radius:18px; box-shadow:0 24px 60px rgba(20,36,56,.16); background:#eaf0f7; padding:18px; }
+    .preview-card::before { content:""; display:block; height:18%; border-radius:8px; background:var(--navy); }
+    .preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+    .preview-grid span { height:76px; border-radius:8px; background:#fff; border:1px solid #dde5ef; }
+    @media(max-width:800px){.landing{grid-template-columns:1fr}.landing-preview{min-height:360px}.landing-copy{min-height:58vh}}
+  </style>
+</head>
+<body>
+  <main class="landing">
+    <section class="landing-copy">
+      <div class="brand-mark" aria-hidden="true">SE</div>
+      <h1>Gestión integral para tu taller</h1>
+      <p>Clientes, vehículos, reservas y operaciones centralizadas en una interfaz moderna, clara y adaptable.</p>
+      <div class="landing-actions">
+        <a class="btn btn-primary" href="login.html">Iniciar sesión</a>
+        <a class="btn btn-secondary" href="dashboard.html">Ver demostración</a>
+      </div>
+    </section>
+    <section class="landing-preview" aria-label="Vista previa del panel">
+      <div class="preview-card"><div class="preview-grid"><span></span><span></span><span></span></div></div>
+    </section>
+  </main>
+</body>
+</html>

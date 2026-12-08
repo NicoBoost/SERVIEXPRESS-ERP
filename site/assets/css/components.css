@@ -1,0 +1,58 @@
+.btn {
+  min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; border: 1px solid transparent; border-radius: 8px; padding: 9px 14px;
+  text-decoration: none; cursor: pointer; font-weight: 700; font-size: 14px;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-secondary { background: #fff; color: var(--text); border-color: var(--line); }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 3px 12px rgba(20,36,56,.035);
+}
+.card-header {
+  min-height: 58px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line);
+}
+.card-header h3 { margin: 0; font-size: 15px; }
+.card-body { padding: 18px; }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+}
+.search-box { position: relative; flex: 1 1 240px; max-width: 420px; }
+.search-box input, .field input, .field select, .field textarea {
+  width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--text); padding: 9px 12px;
+}
+.search-box input { padding-left: 38px; }
+.search-box svg {
+  position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; color: var(--muted);
+}
+.field { display: grid; gap: 7px; }
+.field label { font-size: 13px; font-weight: 700; }
+.field small { color: var(--muted); }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.status {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 26px;
+  border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 800;
+}
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status-success { color: var(--green); background: #eaf7ef; }
+.status-warning { color: #a56500; background: #fff4df; }
+.status-danger { color: var(--red); background: #fdecef; }
+.status-info { color: var(--blue-dark); background: #eaf2fe; }
+.table-wrap { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); background: #fafbfd; font-size: 11px; letter-spacing: .35px; text-transform: uppercase; }
+tbody tr:hover { background: #fafcff; }
+.empty-state { text-align: center; padding: 38px 18px; color: var(--muted); }
+.empty-state strong { display: block; color: var(--text); margin-bottom: 5px; }
+@media (max-width: 520px) {
+  .field-grid { grid-template-columns: 1fr; }
+  .toolbar { align-items: stretch; }
+  .search-box { max-width: none; }
+  .card-header { padding-inline: 14px; }
+  .card-body { padding: 14px; }
+  th, td { padding-inline: 11px; }
+}
