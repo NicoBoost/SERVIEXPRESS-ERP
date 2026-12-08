@@ -1,116 +1,325 @@
-# SERVIEXPRESS ERP — estructura inicial
+# SERVIEXPRESS ERP
 
-Base de proyecto para el Sistema de Gestión Integral del Taller Mecánico SERVIEXPRESS.
+**Sistema de Gestión Integral para Taller Mecánico**
 
-## Stack
-- Python + Django
-- Oracle Database como base de datos objetivo
-- PL/SQL versionado en `database/plsql/`
-- Django Templates para el frontend integrado
-- Pruebas con Django TestCase
-- ReportLab para documentos PDF internos
-- CSV de Python para exportación de reportes
+Plataforma ERP desarrollada con Python y Django para centralizar y administrar los procesos operacionales de SERVIEXPRESS, incluyendo clientes, vehículos, reservas, órdenes de trabajo, inventario, compras, proveedores y reportes.
 
-## Requisitos previos
-- Python 3.11 o versión compatible con las dependencias elegidas por el equipo.
-- Oracle Database accesible y credenciales/esquema autorizados.
-- Cliente/driver Oracle compatible con el entorno.
+El proyecto utiliza una arquitectura modular, con Oracle Database como base de datos objetivo, procedimientos PL/SQL versionados y Django Templates para la interfaz web integrada.
+
+---
+
+## 1. Tecnologías
+
+| Tecnología | Utilización |
+|---|---|
+| Python 3.11 | Lenguaje de programación |
+| Django | Framework backend |
+| Oracle Database | Base de datos objetivo |
+| PL/SQL | Procedimientos y operaciones de base de datos |
+| SQLite | Desarrollo y pruebas locales |
+| MongoDB | Componentes y arquitectura documentados |
+| HTML / CSS / JavaScript | Interfaz de usuario |
+| Django Templates | Renderizado frontend |
+| ReportLab | Generación de documentos PDF |
+| CSV | Exportación de reportes |
+| Doppler | Gestión de variables de entorno y secretos |
+| Git / GitHub | Control de versiones |
+
+## 2. Arquitectura del sistema
+
+El proyecto utiliza una arquitectura modular organizada en aplicaciones Django independientes, con separación entre configuración, lógica de negocio, persistencia de datos y presentación.
+
+### Estructura general
+
+```text
+SERVIEXPRESS-ERP/
+│
+├── apps/
+│   ├── accounts/       # Cuentas y autenticación
+│   ├── billing/        # Comprobantes internos
+│   ├── bookings/       # Reservas y agenda
+│   ├── core/           # Funcionalidades centrales
+│   ├── customers/      # Clientes y vehículos
+│   ├── inventory/      # Control de inventario
+│   ├── purchasing/     # Compras y recepciones
+│   ├── reports/        # Reportes
+│   ├── staff/          # Personal y roles
+│   ├── suppliers/      # Proveedores
+│   └── workorders/     # Órdenes de trabajo
+│
+├── config/             # Configuración Django
+├── database/
+│   └── plsql/          # Scripts Oracle PL/SQL
+├── docs/               # Documentación técnica
+├── static/             # CSS y JavaScript
+├── templates/          # Plantillas HTML
+├── testing/            # Documentación de pruebas
+│
+├── manage.py
+├── requirements.txt
+├── .env.example
+├── doppler.yaml
+└── README.md
+```
+
+## 3. Módulos funcionales
+
+| Módulo | Descripción |
+|---|---|
+| Clientes | Registro, autenticación y administración de clientes |
+| Vehículos | Gestión de vehículos asociados a clientes |
+| Reservas | Agenda, disponibilidad y solicitudes de atención |
+| Personal | Administración de empleados y roles |
+| Órdenes de trabajo | Gestión de trabajos del taller |
+| Inventario | Movimientos y control de stock |
+| Compras | Solicitudes y gestión de adquisiciones |
+| Recepciones | Registro de recepción de mercadería |
+| Proveedores | Administración de proveedores |
+| Facturación interna | Generación de comprobantes PDF internos |
+| Reportes | Consulta y exportación de información |
+
+## 4. Base de datos e integraciones
+
+### Oracle Database
+
+Oracle es la base de datos objetivo del sistema.
+
+Los procedimientos almacenados y paquetes PL/SQL se encuentran versionados en:
+
+`database/plsql/`
+
+Incluye scripts correspondientes a las iteraciones de desarrollo y documentación para su instalación.
+
+La integración productiva todavía requiere:
+
+- Aplicación de migraciones en el esquema autorizado.
+- Instalación y compilación de paquetes PL/SQL.
+- Validación de operaciones y transacciones.
+- Pruebas de concurrencia y persistencia directamente en Oracle.
+
+### SQLite
+
+Se utiliza como alternativa para desarrollo y pruebas locales.
+
+No representa la base de datos definitiva del sistema.
+
+### MongoDB
+
+El repositorio incluye documentación de arquitectura, colecciones, conexión, índices y recuperación del mecanismo Outbox.
+
+Consultar la documentación correspondiente en `docs/database/`.
+
+## 5. Requisitos previos
+
+- Python 3.11 o versión compatible con las dependencias.
 - Git.
+- Doppler CLI.
+- Oracle Database accesible para pruebas de integración.
+- Credenciales y esquema Oracle autorizados.
+- Cliente y driver Oracle compatibles con el entorno.
 
-## Inicio local
-1. Crear y activar entorno virtual:
-   - Windows: `py -m venv .venv`
-   - PowerShell: `.\.venv\Scripts\Activate.ps1`
-2. Instalar dependencias: `pip install -r requirements.txt`
-3. Configure las variables del entorno en Doppler (el archivo `.env.example` documenta
-   los nombres y valores de referencia; Django ya no carga archivos `.env`). Para
-   desarrollo local, use `SERVIEXPRESS_DATABASE=sqlite`; Oracle requiere
-   `SERVIEXPRESS_DATABASE=oracle` y sus credenciales. Configure siempre un
-   `DJANGO_SECRET_KEY` aleatorio. No guarde credenciales reales en `.env` ni en el
-   repositorio.
-4. Comprobar configuración: `doppler run -- python manage.py check`
-5. Ejecutar pruebas de humo: `doppler run -- python manage.py test`
-6. Generar/revisar migraciones con
-   `doppler run -- python manage.py makemigrations --check --dry-run`. Aplicar migraciones
-   con `doppler run -- python manage.py migrate` solo después de confirmar el backend
-   seleccionado y autorizar cambios en esa base. SQLite es desarrollo/pruebas; Oracle sigue
-   siendo la base final.
-7. Iniciar servidor local: `doppler run -- python manage.py runserver`
+## 6. Instalación local
 
-No se incluye una base Oracle ni credenciales. No ejecutar migraciones contra producción.
-Los flujos ORM funcionan en SQLite para desarrollo/pruebas; las operaciones Oracle usan
-paquetes PL/SQL y la serialización/concurrencia de producción requiere validación en Oracle.
-Las boletas generadas son documentos internos, no DTE.
+### Clonar el repositorio
 
-## Estructura
-- `config/`: configuración Django y rutas principales.
-- `apps/`: módulos de negocio separados.
-- `templates/` y `static/`: presentación integrada.
-- `database/plsql/`: scripts versionados para Oracle/PLSQL.
-- `docs/`: arquitectura, requisitos y plan de iteraciones.
-- `.github/agents/serviexpress.agent.md`: agente personalizado para VS Code/Copilot Chat.
+```bash
+git clone https://github.com/NicoBoost/SERVIEXPRESS-ERP.git
+cd SERVIEXPRESS-ERP
+```
 
-Los recursos del frontend en `static/` se registran mediante `STATICFILES_DIRS` para
-desarrollo local. En despliegue, recopílelos con
-`doppler run -- python manage.py collectstatic` y
-publíquelos mediante el servidor estático configurado; no use `runserver` en producción.
+### Crear entorno virtual
 
-## Estado
-Las iteraciones 1–3 incluyen mantenedores, roles, reservas, órdenes, compras, recepciones,
-movimientos de stock, boletas PDF internas y reportes. La integración Oracle aún requiere
-aplicar migraciones y compilar los paquetes en una instancia autorizada; no se ha hecho en
-esta entrega. Consulte `docs/iteracion_3.md`, el [manual por rol](docs/manual_usuario.md)
-y la [guía de despliegue](docs/instalacion_despliegue.md). El portal público está en
-`/reservar/`; antes de mostrar disponibilidad, un administrador debe configurar servicios,
-mecánicos, horarios y bloqueos según `docs/portal_reservas_publicas.md`.
+Windows PowerShell:
 
-Para provisionar los cuatro grupos después de aplicar las migraciones aprobadas:
-`doppler run -- python manage.py crear_roles`
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-La creación de migraciones (`makemigrations`) solo genera archivos locales. Aplicarlas
-(`doppler run -- python manage.py migrate`) cambia el esquema de la base; no ejecutar sin autorización para la instancia
-de desarrollo correspondiente. Los procedimientos Oracle deben instalarse por separado según
-`database/plsql/README.md`. La emisión produce comprobantes internos y no incorpora
-folios o datos tributarios oficiales chilenos.
+### Instalar dependencias
 
-## Registro de clientes
+```powershell
+pip install -r requirements.txt
+```
 
-El alta pública está en `/cuentas/registrarse/`; el acceso, en
-`/cuentas/iniciar-sesion/`, y el área privada, en `/cuentas/mi-cuenta/`. El registro
-asigna el grupo `Cliente Web` desde el servidor. Vehículos y datos privados se consultan
-con autorización del backend; la patente por sí sola no permite apropiarse de un vehículo
-existente.
+### Configurar variables de entorno
 
-El requisito de verificación se controla con `ACCOUNT_EMAIL_VERIFICATION_REQUIRED`,
-independientemente de `DJANGO_DEBUG`. En `.env.example` está desactivado para facilitar
-pruebas locales sin SMTP: las cuentas nuevas se activan al enviar correctamente el
-completar un formulario válido y no se envía ni se afirma que se envió un correo. Si el
-RUT o correo coincide con una ficha existente, la cuenta queda activa pero la ficha
-requiere revisión del taller antes de habilitar el área privada. En producción, elimina
-la variable o configúrala como `True`; el valor predeterminado del código es `True`.
+El proyecto utiliza Doppler para gestionar la configuración y los secretos.
 
-En desarrollo, configure `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`
-en Doppler (es también el backend predeterminado cuando `DJANGO_DEBUG=True` y
-`EMAIL_BACKEND` no está definido):
-los correos de recuperación y, cuando se habilita la verificación, los de verificación se
-imprimen en la terminal donde se ejecuta `doppler run -- python manage.py runserver`,
-con sus enlaces de un solo uso. Imprimir un enlace no equivale a verificar la cuenta.
+El archivo `.env.example` documenta los nombres y valores de referencia. Django no carga archivos `.env`.
 
-Para SMTP, defina `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`,
-`EMAIL_HOST`, `EMAIL_PORT`, `DEFAULT_FROM_EMAIL` y, según el proveedor,
-`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` y exactamente una de `EMAIL_USE_TLS` o
-`EMAIL_USE_SSL`. Use valores entregados por su proveedor y guarde las credenciales solo
-en el gestor de secretos; nunca las agregue al repositorio. Fuera de desarrollo, SMTP es
-el backend predeterminado si no se define `EMAIL_BACKEND`, pero se
-requieren host y remitente configurados. La consola no se considera un backend válido
-con `DJANGO_DEBUG=False`. El envío SMTP real depende de las credenciales y la red y no
-se da por probado por estas instrucciones. En producción use un backend de cache
-compartido, HTTPS, cookies seguras y límites de solicitudes apropiados para varios
-procesos.
+Configurar las variables necesarias en Doppler, incluyendo:
 
-El formulario registra el consentimiento necesario para crear la ficha y gestionar el
-servicio. El proyecto aún no publica una política de privacidad formal ni condiciones
-de uso; no se debe presentar ese consentimiento como aceptación de documentos que no
-existen. Antes de producción, el responsable del taller debe aprobar y publicar esos
-textos. La migración de `accounts` se genera localmente, pero queda pendiente de
-aplicación a Oracle hasta contar con autorización para el esquema objetivo.
+- `DJANGO_SECRET_KEY`
+- `DJANGO_DEBUG`
+- `SERVIEXPRESS_DATABASE`
+- Credenciales de conexión según el backend seleccionado.
+
+Para desarrollo local:
+
+```text
+SERVIEXPRESS_DATABASE=sqlite
+```
+
+Para Oracle:
+
+```text
+SERVIEXPRESS_DATABASE=oracle
+```
+
+No almacenar credenciales reales ni claves privadas en el repositorio.
+
+### Verificar configuración
+
+```powershell
+doppler run -- python manage.py check
+```
+
+### Ejecutar pruebas
+
+```powershell
+doppler run -- python manage.py test
+```
+
+### Revisar migraciones
+
+```powershell
+doppler run -- python manage.py makemigrations --check --dry-run
+```
+
+Aplicar migraciones únicamente después de confirmar el backend y contar con autorización sobre la base de datos correspondiente:
+
+```powershell
+doppler run -- python manage.py migrate
+```
+
+### Iniciar servidor local
+
+```powershell
+doppler run -- python manage.py runserver
+```
+
+## 7. Configuración de roles
+
+Después de aplicar las migraciones aprobadas, se pueden provisionar los cuatro grupos de usuarios mediante:
+
+```powershell
+doppler run -- python manage.py crear_roles
+```
+
+## 8. Registro y portal de reservas
+
+El sistema dispone de un portal público de reservas:
+
+`/reservar/`
+
+Antes de habilitar la disponibilidad, un administrador debe configurar servicios, mecánicos, horarios de atención y bloqueos.
+
+### Cuentas de clientes
+
+| Funcionalidad | Ruta |
+|---|---|
+| Registro | `/cuentas/registrarse/` |
+| Inicio de sesión | `/cuentas/iniciar-sesion/` |
+| Área privada | `/cuentas/mi-cuenta/` |
+
+El registro asigna el grupo `Cliente Web` desde el backend.
+
+Los vehículos y datos privados se consultan mediante autorización del servidor. La patente por sí sola no permite apropiarse de un vehículo existente.
+
+La verificación de correo se controla mediante `ACCOUNT_EMAIL_VERIFICATION_REQUIRED`.
+
+En desarrollo se puede utilizar el backend de consola para visualizar los correos generados en la terminal. En producción se requiere configurar un proveedor SMTP válido y sus credenciales mediante Doppler.
+
+## 9. Documentación técnica
+
+El repositorio contiene documentación complementaria:
+
+| Documento | Ubicación |
+|---|---|
+| Arquitectura general | `docs/arquitectura.md` |
+| Instalación y despliegue | `docs/instalacion_despliegue.md` |
+| Manual de usuario | `docs/manual_usuario.md` |
+| Plan de iteraciones | `docs/plan_iteraciones.md` |
+| Iteración 1 | `docs/iteracion_1.md` |
+| Iteración 2 | `docs/iteracion_2.md` |
+| Iteración 3 | `docs/iteracion_3.md` |
+| Portal de reservas | `docs/portal_reservas_publicas.md` |
+| Arquitectura MongoDB | `docs/database/` |
+| Procedimientos Oracle | `database/plsql/README.md` |
+| Estrategia de pruebas | `testing/` |
+
+## 10. Estado actual del proyecto
+
+**Desarrollo: iteraciones 1–3**
+
+Las iteraciones implementadas incluyen:
+
+- Mantenedores.
+- Gestión de roles y usuarios.
+- Reservas y agenda.
+- Órdenes de trabajo.
+- Compras y recepciones.
+- Movimientos de inventario.
+- Comprobantes PDF internos.
+- Reportes.
+
+### Pendientes de validación
+
+- Aplicación de migraciones en Oracle.
+- Instalación y compilación de paquetes PL/SQL.
+- Validación de operaciones transaccionales en Oracle.
+- Pruebas de integración con infraestructura productiva.
+- Configuración de SMTP productivo.
+- Publicación de políticas de privacidad y condiciones de uso.
+- Configuración de HTTPS, cookies seguras y caché compartida.
+- Despliegue en infraestructura de producción.
+
+**Importante:** las boletas generadas actualmente son comprobantes internos. No constituyen Documentos Tributarios Electrónicos (DTE) ni incorporan folios tributarios oficiales chilenos.
+
+## 11. Consideraciones de producción
+
+- No utilizar `runserver` como servidor de producción.
+- Configurar `DJANGO_DEBUG=False`.
+- Utilizar una clave secreta aleatoria y protegida.
+- Configurar HTTPS y cookies seguras.
+- Utilizar un backend de caché compartido cuando corresponda.
+- Configurar SMTP mediante un gestor de secretos.
+- Ejecutar `collectstatic` para recopilar archivos estáticos.
+- Validar migraciones y procedimientos Oracle antes de su instalación.
+- No ejecutar cambios sobre producción sin autorización.
+
+Para recopilar los archivos estáticos:
+
+```powershell
+doppler run -- python manage.py collectstatic
+```
+
+Los archivos deben publicarse mediante el servidor estático configurado para el despliegue.
+
+## 12. Seguridad
+
+El proyecto utiliza controles de acceso y autorización desde el backend.
+
+Se deben mantener fuera del control de versiones:
+
+- Credenciales de bases de datos.
+- Claves secretas Django.
+- Contraseñas SMTP.
+- Archivos de configuración privados.
+- Bases de datos locales.
+- Entornos virtuales.
+
+El repositorio utiliza `.gitignore` para excluir archivos locales y temporales.
+
+---
+
+## Repositorio
+
+**GitHub:** https://github.com/NicoBoost/SERVIEXPRESS-ERP
+
+**Proyecto:** SERVIEXPRESS ERP  
+**Framework principal:** Django  
+**Lenguaje:** Python  
+**Base de datos objetivo:** Oracle Database
+
